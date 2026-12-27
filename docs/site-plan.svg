@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1100" viewBox="0 0 1040 1100">
+<title>Pikes Ibiza | V2 model footprint review</title>
+<rect width="1040" height="1100" fill="#faf7ef"/>
+<g font-family="DejaVu Sans" fill="#153b3d">
+<text x="48" y="55" font-size="18" letter-spacing="3">PIKES IBIZA   /   V3 STUDY   01</text>
+<text x="45" y="110" font-size="46" font-weight="bold">Existing model footprints</text>
+<text x="48" y="150" font-size="20">V2 geometry in metres · Real dimensions remain unverified</text>
+<path d="M48 175H990 M48 1010H990" stroke="#789590"/>
+<g transform="translate(332 588) scale(6 -6)" stroke-width="0.32">
+<polygon points="-45.02,62.31 -44.41,58.23 -41.63,39.57 -40.43,30.32 -36.35,-1.34 -33.42,-35.96 -31.86,-54.35 -30.51,-65.59 34.77,-48.89 29.44,-24.82 42.21,-20.42 40.71,-11.96 34.11,25.38 26.07,26.62 -5.81,54.83 -30.47,52.99 -33.02,64.89" fill="#e2ebde" stroke="#153b3d"/>
+<polygon points="-4.33,-49.92 -0.74,-48.89 -0.05,-52.15 28.51,-43.56 22.12,-24.01 -9.08,-33.26 -7.58,-38.93" fill="#cdc8b9" stroke="#153b3d"/>
+<polygon points="0.97,17.69 -13.36,13.22 -11.54,0.28 -7.37,2.54 6.22,10.98 9.34,16.45 5.16,23.41 2.03,22.68" fill="#f6cea9" stroke="#153b3d"/>
+<polygon points="26.28,7.89 17.92,6.02 21.94,-11.88 30.3,-10.02" fill="#ec9ca6" stroke="#153b3d"/>
+<polygon points="-32.52,45.07 -30.9,29.8 -26.95,30.15 -26.61,25.29 -24.63,25.87 -22.78,13.02 -24.4,12.1 -23.59,8.39 -16.86,11.17 -17.79,14.41 -18.95,13.94 -19.29,17.31 -19.53,25.29 -12.8,26.44 -12.1,21.0 -9.66,21.58 -8.16,14.3 -2.12,15.8 -0.85,17.76 -3.63,28.18 -2.35,28.76 -2.71,31.42 -4.45,30.5 -6.19,36.98 -4.68,37.21 -6.65,48.31 -25.33,46.93" fill="#24575a" stroke="#153b3d"/>
+<polygon points="5.53,41.44 -2.24,38.43 -0.74,27.9 0.66,27.79 0.66,24.89 15.05,28.13" fill="#24575a" stroke="#153b3d"/>
+<polygon points="21.67,24.89 17.72,23.73 17.37,24.66 12.04,22.69 12.38,20.49 8.78,18.76 11.33,12.74 24.91,18.06 25.14,15.97 29.09,16.44 28.51,19.45" fill="#24575a" stroke="#153b3d"/>
+<polygon points="-3.75,46.0 -3.46,42.47 2.92,43.23 2.17,46.65" fill="#24575a" stroke="#153b3d"/>
+<polygon points="-32.41,-4.45 -29.74,-31.29 -25.79,-40.09 -13.84,-35.69 -15.7,-31.65 -21.39,-33.38 -25.57,-22.74 -27.19,-8.27 -24.4,-8.27 -24.87,-3.64" fill="#24575a" stroke="#153b3d"/>
+<polygon points="16.44,-10.75 11.68,-11.79 13.07,-19.19 8.31,-20.24 9.02,-23.95 19.11,-21.51" fill="#24575a" stroke="#153b3d"/>
+<polygon points="-0.74,-48.89 -4.33,-49.92 -9.43,-51.54 -7.11,-61.61 1.36,-58.96 -0.05,-52.15" fill="#24575a" stroke="#153b3d"/>
+<polygon points="-40.65,47.05 -33.1,47.97 -34.15,55.14 -41.34,54.69" fill="#24575a" stroke="#153b3d"/>
+<polygon points="-0.16,15.4 -6.53,13.32 -5.72,7.3 -3.87,8.35 2.17,12.28 3.56,14.82 1.7,18.06 0.31,17.72" fill="#32cbce" stroke="#153b3d"/>
+<circle cx="-26.0" cy="-16.0" r="1.25" fill="#ff5f32" stroke="white"/></g>
+<path d="M542 258l9 -35 9 35 -9 -6z"/><text x="544" y="214" font-size="18">N</text>
+<path d="M430 956h120" stroke="#153b3d" stroke-width="6"/>
+<path d="M490 956h60" stroke="#8ca6a3" stroke-width="6"/>
+<text x="430" y="985" font-size="16" text-anchor="middle">0</text><text x="490" y="985" font-size="16" text-anchor="middle">10</text><text x="550" y="985" font-size="16" text-anchor="middle">20 m</text>
+<text x="644" y="226" font-size="16" letter-spacing="2">MODEL AREAS</text>
+<text x="644" y="270" font-size="18">Finca</text><text x="990" y="270" text-anchor="end" font-size="18">727.5 m²</text>
+<text x="644" y="310" font-size="18">North wing</text><text x="990" y="310" text-anchor="end" font-size="18">171.2 m²</text>
+<text x="644" y="350" font-size="18">East wing</text><text x="990" y="350" text-anchor="end" font-size="18">138.8 m²</text>
+<text x="644" y="390" font-size="18">North outbuilding</text><text x="990" y="390" text-anchor="end" font-size="18">21.7 m²</text>
+<text x="644" y="430" font-size="18">Southwest wing</text><text x="990" y="430" text-anchor="end" font-size="18">241.2 m²</text>
+<text x="644" y="470" font-size="18">Southeast block</text><text x="990" y="470" text-anchor="end" font-size="18">76.0 m²</text>
+<text x="644" y="510" font-size="18">South gate block</text><text x="990" y="510" text-anchor="end" font-size="18">92.6 m²</text>
+<text x="644" y="550" font-size="18">Northwest block</text><text x="990" y="550" text-anchor="end" font-size="18">55.2 m²</text>
+<text x="644" y="590" font-size="18">Pool basin</text><text x="990" y="590" text-anchor="end" font-size="18">50.7 m²</text>
+<rect x="644" y="650" width="18" height="18" fill="#24575a"/><text x="678" y="666" font-size="18">Building shells</text>
+<rect x="644" y="689" width="18" height="18" fill="#32cbce"/><text x="678" y="705" font-size="18">Basin outline</text>
+<rect x="644" y="728" width="18" height="18" fill="#cdc8b9"/><text x="678" y="744" font-size="18">Parking</text>
+<rect x="644" y="767" width="18" height="18" fill="#ec9ca6"/><text x="678" y="783" font-size="18">Court surface · scaled</text>
+<rect x="644" y="806" width="18" height="18" fill="#f6cea9"/><text x="678" y="822" font-size="18">Pool deck · scaled</text>
+<rect x="644" y="845" width="18" height="18" fill="#ff5f32"/><text x="678" y="861" font-size="18">SW chimney centre</text>
+<text x="644" y="928" font-size="18">Chimney centre is 0.32 m</text>
+<text x="644" y="955" font-size="18">outside the model roof outline.</text>
+<text x="48" y="1052" font-size="16">Map data © OpenStreetMap contributors · openstreetmap.org/copyright · V2 Sculta source</text>
+</g></svg>
