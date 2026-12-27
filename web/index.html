@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pikes Hotel Ibiza — Interactive 3D (Sculta)</title>
+  <meta name="description" content="Interactive 3D architectural model of Pikes Hotel Ibiza built parametrically with Sculta (formerly Forma), featuring Club Tropicana Pool, Freddies Nightclub, Room 39, and the Hot Pink Tennis Court." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-glass: rgba(18, 16, 20, 0.68);
+      --bg-glass-light: rgba(250, 245, 238, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-main: #f9f5f0;
+      --text-muted: rgba(249, 245, 240, 0.68);
+      --pink: #ec4899;
+      --pink-bright: #f43f8e;
+      --pool: #18c8dc;
+      --amber: #f59e0b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #141216;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Brand Overlay */
+    .brand {
+      position: fixed;
+      top: 20px;
+      left: 22px;
+      z-index: 20;
+      pointer-events: none;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.42);
+    }
+    .brand h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      color: #fffaf4;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 250, 244, 0.85);
+      margin-top: 4px;
+    }
+    .brand .engine-tag {
+      color: var(--pink-bright);
+      font-weight: 700;
+    }
+
+    /* Top-Right Mood / Lighting Controls */
+    .top-controls {
+      position: fixed;
+      top: 20px;
+      right: 22px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .glass-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .chip-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .chip-btn.active {
+      background: var(--pink);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Bottom Landmark Camera Bar */
+    .camera-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      max-width: calc(100vw - 32px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .camera-dock::-webkit-scrollbar { display: none; }
+
+    /* Info Drawer Card */
+    .info-card {
+      position: fixed;
+      left: 22px;
+      bottom: 84px;
+      width: min(320px, calc(100vw - 44px));
+      padding: 18px 20px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      z-index: 25;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .info-card.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    .info-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .info-card-kicker {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pink-bright);
+      font-weight: 700;
+    }
+    .info-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      margin-top: 2px;
+      color: #fffaf4;
+    }
+    .info-card p {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: rgba(249, 245, 240, 0.82);
+      margin-top: 6px;
+    }
+    .close-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Bottom-Right Quick Links */
+    .downloads {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .dl-link {
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .dl-link:hover {
+      background: var(--pink);
+      border-color: var(--pink);
+    }
+
+    /* 3D Hotspot Markers */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(236, 72, 153, 0.88);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: #fff;
+      color: #18141a;
+    }
+
+    /* Loading overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #17131a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.45s ease;
+    }
+    #loader.fade {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: var(--pink);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader p {
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 720px) {
+      .downloads { display: none; }
+      .top-controls { top: 78px; left: 22px; right: auto; justify-content: flex-start; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Loading Pikes Hotel Ibiza…</p>
+  </div>
+
+  <div id="canvas-wrap"></div>
+  <div id="hotspots-layer"></div>
+
+  <header class="brand">
+    <h1>Pikes Hotel Ibiza</h1>
+    <p>San Antonio &middot; Modeled in <span class="engine-tag">Sculta</span> (ex-Forma)</p>
+  </header>
+
+  <div class="top-controls">
+    <div class="glass-bar" role="group" aria-label="Time of day">
+      <button class="chip-btn active" data-mood="day">Midday</button>
+      <button class="chip-btn" data-mood="sunset">Sunset</button>
+      <button class="chip-btn" data-mood="night">Freddies Night</button>
+    </div>
+    <div class="glass-bar" role="group" aria-label="View options">
+      <button class="chip-btn active" id="btn-hotspots">Labels</button>
+      <button class="chip-btn" id="btn-rotate">Orbit</button>
+      <button class="chip-btn" id="btn-wire">Wire</button>
+    </div>
+  </div>
+
+  <aside class="info-card" id="info-card">
+    <div class="info-card-header">
+      <div>
+        <div class="info-card-kicker" id="info-kicker">Ibiza Institution</div>
+        <h2 id="info-title">Pikes Hotel Ibiza</h2>
+      </div>
+      <button class="close-btn" id="info-close" aria-label="Close card">&times;</button>
+    </div>
+    <p id="info-body">
+      Founded by Tony Pike in 1978 inside a 500-year-old whitewashed finca above San Antonio.
+      Drag to orbit, scroll to zoom, toggle Sunset or Freddies Night lighting, and click any landmark to explore.
+    </p>
+  </aside>
+
+  <div class="downloads">
+    <a class="dl-link" href="../exports/pikes_hotel_ibiza.glb" download>Download GLB</a>
+    <a class="dl-link" href="../exports/pikes_hotel_ibiza.stl" download>Download STL</a>
+    <a class="dl-link" href="../exports/pikes_hotel_ibiza.usdz" download>Download USDZ</a>
+    <a class="dl-link" href="../sculta/pikes_hotel_ibiza.sculta" download>View .sculta Source</a>
+  </div>
+
+  <nav class="camera-dock glass-bar" aria-label="Camera presets">
+    <button class="chip-btn active" data-view="overview">Overview</button>
+    <button class="chip-btn" data-view="pool">Club Tropicana Pool</button>
+    <button class="chip-btn" data-view="freddies">Freddies</button>
+    <button class="chip-btn" data-view="tennis">Pink Tennis</button>
+    <button class="chip-btn" data-view="courtyard">Room 39</button>
+    <button class="chip-btn" data-view="sunset">Sunset Terrace</button>
+    <button class="chip-btn" data-view="finca">Main Finca</button>
+  </nav>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // Note: Sculta uses Z-up; Three.js GLTFLoader loads glTF as Y-up (+X east, +Y up, -Z north)
+    // Mapping from Sculta (sx, sy, sz) -> Three.js (sx, sz, -sy)
+    const toThree = (sx, sy, sz) => new THREE.Vector3(sx, sz, -sy);
+
+    const LANDMARKS = [
+      {
+        id: 'overview',
+        title: 'Pikes Hotel Ibiza',
+        kicker: 'Overview · Camí de Sa Vorera',
+        body: 'Built parametrically in Sculta v0.5.1 (formerly Forma): 53 watertight parts and 167 instanced architectural & botanical elements across the 500-year-old finca compound.',
+        cam: toThree(-46, -54, 42),
+        target: toThree(2, -2, 2.5),
+        showPin: false
+      },
+      {
+        id: 'pool',
+        title: 'Club Tropicana Pool',
+        kicker: 'Centerpiece · 1983 Wham! Video',
+        body: 'The iconic aquamarine swimming pool immortalised in Wham!’s “Club Tropicana” music video, framed by white loungers, striped pink parasols, four-poster daybeds, and the poolside cabana bar.',
+        cam: toThree(-8, -22, 13),
+        target: toThree(5, 0, 1.0),
+        pin: toThree(4, 0, 2.8),
+        showPin: true
+      },
+      {
+        id: 'freddies',
+        title: 'Freddies Nightclub',
+        kicker: 'East Wing · Freddie Mercury Suite',
+        body: 'Once the largest suite in the hotel and Freddie Mercury’s 41st birthday hideaway, now Pikes’ intimate, no-phone club room centred beneath a shimmering mirror disco ball.',
+        cam: toThree(34, -8, 17),
+        target: toThree(20.6, 9.2, 2.8),
+        pin: toThree(20.6, 9.2, 5.2),
+        showPin: true
+      },
+      {
+        id: 'tennis',
+        title: 'Hot Pink Tennis Court',
+        kicker: 'South-East · Iconic Landmark',
+        body: 'Pikes’ unmistakable hot-pink court set amongst Mediterranean pines and cypresses, directly in view from the arched windows of Room 24 Junior Suite.',
+        cam: toThree(36, -42, 14),
+        target: toThree(18.6, -24.6, 0.8),
+        pin: toThree(18.6, -24.6, 3.0),
+        showPin: true
+      },
+      {
+        id: 'courtyard',
+        title: 'Room 39 & Plaza Mayor',
+        kicker: 'West Courtyard · Dining & Events',
+        body: 'The multi-level restaurant courtyard shaded by sabina-wood pergolas and warm festoon lights, anchored by Pamela’s iconic blush-pink courtyard wall.',
+        cam: toThree(-22, -16, 12),
+        target: toThree(-11, 1, 2.2),
+        pin: toThree(-12.6, 1.5, 4.6),
+        showPin: true
+      },
+      {
+        id: 'sunset',
+        title: 'Sunset Terrace & Garden Bar',
+        kicker: 'South-West · Golden Hour',
+        body: 'Circular whitewashed Garden Bar topped with a thatched canopy overlooking the hills toward San Antonio Bay—the perfect spot before heading into Freddies.',
+        cam: toThree(-38, -22, 10),
+        target: toThree(-22.5, -9.2, 1.8),
+        pin: toThree(-22.5, -9.2, 4.6),
+        showPin: true
+      },
+      {
+        id: 'finca',
+        title: 'Main Finca & Room 24',
+        kicker: 'North Ridge · 15th Century House',
+        body: 'Whitewashed lime-stucco arches, blue-grey Balearic shutters, terracotta pitched roofs, Room 21 balcony, and the Room 24 tower overlooking both pool and tennis court.',
+        cam: toThree(6, -18, 16),
+        target: toThree(1, 15, 4.0),
+        pin: toThree(0, 17, 10.6),
+        showPin: true
+      }
+    ];
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#cbe3f6');
+    scene.fog = new THREE.FogExp2('#cbe3f6', 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 450);
+    camera.position.copy(LANDMARKS[0].cam);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 12;
+    controls.maxDistance = 165;
+    controls.target.copy(LANDMARKS[0].target);
+
+    // Lighting rig
+    const hemiLight = new THREE.HemisphereLight('#fffdf8', '#9b8772', 0.9);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#fff6e5', 2.4);
+    sunLight.position.set(-48, 62, 42);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 220;
+    const d = 58;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Night / club accent point lights
+    const poolGlow = new THREE.PointLight('#14e6fa', 0, 26, 1.5);
+    poolGlow.position.copy(toThree(4, 0, 1.8));
+    scene.add(poolGlow);
+
+    const freddiesGlow = new THREE.PointLight('#ff2e9b', 0, 24, 1.5);
+    freddiesGlow.position.copy(toThree(20.6, 9.2, 4.2));
+    scene.add(freddiesGlow);
+
+    const plazaGlow = new THREE.PointLight('#ffae42', 0, 22, 1.6);
+    plazaGlow.position.copy(toThree(-9.5, -1, 3.8));
+    scene.add(plazaGlow);
+
+    const gateGlow = new THREE.PointLight('#ff3b8d', 0, 16, 1.6);
+    gateGlow.position.copy(toThree(-26, -22.5, 4.2));
+    scene.add(gateGlow);
+
+    // Mood presets
+    const MOODS = {
+      day: {
+        bg: '#cde4f7',
+        fog: '#cde4f7',
+        fogDensity: 0.0038,
+        hemiSky: '#ffffff',
+        hemiGround: '#a8917a',
+        hemiInt: 0.92,
+        sunColor: '#fff8ea',
+        sunInt: 2.35,
+        sunPos: [-48, 62, 42],
+        exposure: 1.06,
+        poolInt: 0,
+        freddiesInt: 0,
+        plazaInt: 0,
+        gateInt: 0
+      },
+      sunset: {
+        bg: '#eb9a74',
+        fog: '#e7916f',
+        fogDensity: 0.0054,
+        hemiSky: '#ffd3b0',
+        hemiGround: '#59373a',
+        hemiInt: 0.85,
+        sunColor: '#ff964f',
+        sunInt: 2.65,
+        sunPos: [-72, 18, 28],
+        exposure: 1.08,
+        poolInt: 28,
+        freddiesInt: 45,
+        plazaInt: 36,
+        gateInt: 20
+      },
+      night: {
+        bg: '#0c0d1b',
+        fog: '#0f1024',
+        fogDensity: 0.0068,
+        hemiSky: '#3b4a7a',
+        hemiGround: '#191220',
+        hemiInt: 0.55,
+        sunColor: '#7b93d6',
+        sunInt: 0.65,
+        sunPos: [30, 52, -30],
+        exposure: 1.15,
+        poolInt: 95,
+        freddiesInt: 145,
+        plazaInt: 90,
+        gateInt: 65
+      }
+    };
+
+    let currentMood = 'day';
+    let loadedRoot = null;
+    let wireframe = false;
+    let showHotspots = true;
+
+    function applyMood(name) {
+      currentMood = name;
+      const m = MOODS[name];
+      scene.background.set(m.bg);
+      scene.fog.color.set(m.fog);
+      scene.fog.density = m.fogDensity;
+      hemiLight.color.set(m.hemiSky);
+      hemiLight.groundColor.set(m.hemiGround);
+      hemiLight.intensity = m.hemiInt;
+      sunLight.color.set(m.sunColor);
+      sunLight.intensity = m.sunInt;
+      sunLight.position.set(...m.sunPos);
+      renderer.toneMappingExposure = m.exposure;
+      poolGlow.intensity = m.poolInt;
+      freddiesGlow.intensity = m.freddiesInt;
+      plazaGlow.intensity = m.plazaInt;
+      gateGlow.intensity = m.gateInt;
+    }
+
+    // Load the Sculta-generated GLB model
+    const loader = new GLTFLoader();
+    loader.load(
+      './pikes_hotel_ibiza.glb',
+      (gltf) => {
+        loadedRoot = gltf.scene;
+        loadedRoot.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (obj.material) {
+              obj.material.needsUpdate = true;
+            }
+          }
+        });
+        scene.add(loadedRoot);
+        const l = document.getElementById('loader');
+        l.classList.add('fade');
+        setTimeout(() => l.remove(), 500);
+      },
+      undefined,
+      (err) => {
+        console.error('Failed to load GLB:', err);
+        document.querySelector('#loader p').textContent = 'Could not load pikes_hotel_ibiza.glb (serve over HTTP)';
+      }
+    );
+
+    // Camera transition state
+    let camAnim = null;
+    function focusLandmark(id) {
+      const lm = LANDMARKS.find((l) => l.id === id);
+      if (!lm) return;
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: lm.cam.clone(),
+        startTgt: controls.target.clone(),
+        endTgt: lm.target.clone(),
+        t: 0
+      };
+      document.getElementById('info-kicker').textContent = lm.kicker;
+      document.getElementById('info-title').textContent = lm.title;
+      document.getElementById('info-body').textContent = lm.body;
+      document.getElementById('info-card').classList.remove('hidden');
+
+      document.querySelectorAll('.camera-dock .chip-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === id);
+      });
+    }
+
+    controls.addEventListener('start', () => {
+      camAnim = null;
+    });
+
+    // Build clickable 3D hotspots
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    const pinEls = LANDMARKS.filter((l) => l.showPin).map((lm) => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot';
+      btn.textContent = lm.title;
+      btn.addEventListener('click', () => focusLandmark(lm.id));
+      hotspotsLayer.appendChild(btn);
+      return { lm, btn };
+    });
+
+    // Wire UI controls
+    document.querySelectorAll('[data-mood]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mood]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyMood(btn.dataset.mood);
+      });
+    });
+
+    document.querySelectorAll('.camera-dock .chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => focusLandmark(btn.dataset.view));
+    });
+
+    document.getElementById('info-close').addEventListener('click', () => {
+      document.getElementById('info-card').classList.add('hidden');
+    });
+
+    const btnHotspots = document.getElementById('btn-hotspots');
+    btnHotspots.addEventListener('click', () => {
+      showHotspots = !showHotspots;
+      btnHotspots.classList.toggle('active', showHotspots);
+      hotspotsLayer.style.display = showHotspots ? 'block' : 'none';
+    });
+
+    const btnRotate = document.getElementById('btn-rotate');
+    btnRotate.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 0.7;
+      btnRotate.classList.toggle('active', controls.autoRotate);
+    });
+
+    const btnWire = document.getElementById('btn-wire');
+    btnWire.addEventListener('click', () => {
+      wireframe = !wireframe;
+      btnWire.classList.toggle('active', wireframe);
+      if (loadedRoot) {
+        loadedRoot.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            obj.material.wireframe = wireframe;
+          }
+        });
+      }
+    });
+
+    // Animation loop
+    const projVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (camAnim) {
+        camAnim.t = Math.min(camAnim.t + dt * 1.15, 1);
+        const e = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+        controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, e);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      // Subtle disco pulse in Freddies Night mode
+      if (currentMood === 'night') {
+        freddiesGlow.intensity = 130 + Math.sin(elapsed * 4.5) * 40;
+        const hue = (elapsed * 0.14) % 1;
+        freddiesGlow.color.setHSL(0.84 + Math.sin(hue * Math.PI * 2) * 0.08, 0.95, 0.58);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Update projected 2D hotspot positions
+      if (showHotspots) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (const { lm, btn } of pinEls) {
+          projVec.copy(lm.pin).project(camera);
+          const visible = projVec.z < 1 && projVec.x >= -1.05 && projVec.x <= 1.05 && projVec.y >= -1.05 && projVec.y <= 1.05;
+          btn.style.opacity = visible ? '1' : '0';
+          btn.style.pointerEvents = visible ? 'auto' : 'none';
+          if (visible) {
+            btn.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            btn.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>

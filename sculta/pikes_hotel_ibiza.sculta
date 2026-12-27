@@ -1,0 +1,597 @@
+# =============================================================================
+# PIKES HOTEL IBIZA — 3D Parametric Architectural Model in Sculta-Pipe
+# Engine: Sculta v0.5.1 (formerly Forma) | Units: meters (m) | Up: +Z
+#
+# Layout mirrors the iconic 500-year-old finca above San Antonio, Ibiza:
+#   - Main Finca, Reception & Suites (Rooms 21 & 24)      [north / center]
+#   - Club Tropicana Swimming Pool & Sun Terrace          [center]
+#   - Plaza Mayor, Room 39 Restaurant & Pamela's Courtyard [west]
+#   - Freddies Nightclub (with disco ball & DJ booth)     [north-east]
+#   - Hot Pink Tennis Court (iconic magenta surface)      [south-east]
+#   - Sunset Terrace & Garden Bar                         [south-west]
+#   - Garden Suites (Rooms 1-4) & Rockovery Pavilion      [south]
+#   - Mediterranean Terrain, Dry-Stone Walls & Flora      [grounds]
+# =============================================================================
+
+# --- Reusable Palette / Materials --------------------------------------------
+# Using mat(name, color=(r,g,b), metallic=, roughness=, emissive=, alpha=)
+
+# Helper: whitewashed finca lime-stucco wall block
+def _stucco(x, y, z, sx, sy, sz) = box(sx, sy, sz, at=(x, y, z)) | bevel("top_rim", 0.08, segs=1) | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.86)
+
+# Helper: terracotta barrel-tile pitched roof slab (simplified gable/hipped cap)
+def _roof(x, y, z, sx, sy, h) = loft([(0, [(-sx/2, -sy/2), (sx/2, -sy/2), (sx/2, sy/2), (-sx/2, sy/2)]), (h, [(-sx/2 + h*0.9, 0.0), (sx/2 - h*0.9, 0.0), (sx/2 - h*0.9, 0.01), (-sx/2 + h*0.9, 0.01)])]) | move(x, y, z) | mat("terracotta_roof", color=(0.74, 0.36, 0.24), roughness=0.82)
+
+# Helper: flat parapet terracotta terrace deck
+def _terrace_slab(x, y, z, sx, sy, sz=0.22) = box(sx, sy, sz, at=(x, y, z)) | bevel("top_rim", 0.04, segs=1) | mat("sandstone_terrace", color=(0.86, 0.77, 0.65), roughness=0.84)
+
+# Helper: arched doorway cutout
+def _arch_cutter(w, d, h) = box(w, d, h - w/2, at=(0, 0, (h - w/2)/2)) | add(cyl(w/2, d, segs=16, axis="y", at=(0, 0, h - w/2)))
+
+# Helper: wooden pergola beam row (single bar prototype)
+_perg_post = cyl(0.085, 2.9, segs=10, z0=0)
+  | mat("sabina_wood", color=(0.36, 0.24, 0.16), roughness=0.78)
+
+_perg_slat = box(0.07, 4.6, 0.09, z0=0)
+  | mat("sabina_wood", color=(0.40, 0.27, 0.18), roughness=0.80)
+
+# =============================================================================
+# 1. TERRAIN & MEDITERRANEAN GROUNDS
+# =============================================================================
+
+# Stepped hillside base plate (warm Ibizan limestone & terracotta soil)
+terrain_base = box(92, 82, 2.4, z0=-2.4)
+  | bevel("top_rim", 0.4, segs=1)
+  | mat("ibiza_earth", color=(0.74, 0.61, 0.48), roughness=0.94)
+  | group("landscape/terrain")
+
+# Upper north hillside ridge backing the finca
+hill_north = box(92, 16, 4.2, at=(0, 35, -0.4))
+  | bevel("top_rim", 1.2, segs=2)
+  | mat("ibiza_hill", color=(0.68, 0.56, 0.43), roughness=0.95)
+  | group("landscape/terrain")
+
+# Rolling dry-earth garden lawn terrace around central compound
+garden_green = box(66, 56, 0.08, at=(0, -4, 0.04))
+  | mat("garden_turf", color=(0.44, 0.52, 0.31), roughness=0.92)
+  | group("landscape/terrain")
+
+# Central stone courtyard & pool plateau (slightly raised at z = 0.20)
+main_plateau = box(54, 42, 0.20, at=(0, 4, 0.10))
+  | bevel("top_rim", 0.06, segs=1)
+  | mat("sandstone_terrace", color=(0.86, 0.78, 0.67), roughness=0.85)
+  | group("landscape/terrain")
+
+# Dry-stone marès retaining wall along south edge of main plateau
+retaining_wall_s = box(54.4, 0.55, 0.65, at=(0, -17.0, 0.325))
+  | mat("mares_stone", color=(0.78, 0.67, 0.53), roughness=0.90)
+  | group("landscape/walls")
+
+# Entrance gravel drive from south-west gate
+entrance_drive = box(7.5, 22, 0.09, at=(-26, -29, 0.045))
+  | mat("gravel_drive", color=(0.80, 0.73, 0.63), roughness=0.93)
+  | group("landscape/terrain")
+
+# Iconic whitewashed entrance gate pillars (Camí de Sa Vorera)
+_gate_pillar_proto = box(1.1, 1.1, 3.0, z0=0)
+  | add(box(1.3, 1.3, 0.25, at=(0, 0, 3.12)))
+  | bevel("top_rim", 0.06, segs=1)
+  | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.86)
+
+gate_pillars = inst(_gate_pillar_proto, at=[(-29.8, -22.5, 0), (-22.2, -22.5, 0)], group="landscape/gate", name="gate_pillar")
+
+# Entrance gateway lintel beam spanning symmetrically between both pillars
+gate_arch = box(8.9, 0.72, 0.62, at=(-26.0, -22.5, 3.55))
+  | bevel("top_rim", 0.08, segs=1)
+  | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.86)
+  | group("landscape/gate")
+
+gate_sign = text3d("PIKES", height=0.68, depth=0.14)
+  | rot(90, 0, 0)
+  | move(-27.65, -22.15, 4.18)
+  | mat("pikes_pink_neon", color=(0.96, 0.24, 0.56), emissive=(0.85, 0.14, 0.44), roughness=0.35)
+  | group("landscape/gate")
+
+# Broad stone staircase from garden plateau up to pool terrace
+_step_proto = box(5.4, 0.42, 0.12, z0=0)
+  | mat("sandstone_terrace", color=(0.87, 0.79, 0.68), roughness=0.84)
+pool_steps_ext = inst(_step_proto, at=[(-2.5, -17.3, 0.0), (-2.5, -16.9, 0.08)], group="landscape/stairs", name="ext_step")
+
+# Perimeter garden low walls
+wall_east = box(0.5, 58, 1.35, at=(34, -2, 0.675))
+  | mat("stucco_white", color=(0.95, 0.925, 0.88), roughness=0.87)
+  | group("landscape/walls")
+
+wall_west = box(0.5, 44, 1.35, at=(-34, 4, 0.675))
+  | mat("stucco_white", color=(0.95, 0.925, 0.88), roughness=0.87)
+  | group("landscape/walls")
+
+# =============================================================================
+# 2. MAIN FINCA, RECEPTION & ICONIC SUITES (Rooms 21 & 24)
+# =============================================================================
+
+# Ground floor main volume (500-year-old thick-walled Ibizan finca)
+finca_ground = _stucco(0, 17.5, 2.25, 24.0, 9.5, 4.1)
+  | cut(_arch_cutter(2.8, 2.2, 3.1), at=(0, 12.7, 0.2))
+  | cut(_arch_cutter(1.8, 2.0, 2.6), at=(-6.5, 12.7, 0.2))
+  | cut(_arch_cutter(1.8, 2.0, 2.6), at=(6.5, 12.7, 0.2))
+  | cut(box(2.0, 1.0, 1.6, at=(-9.8, 12.7, 2.2)))
+  | cut(box(2.0, 1.0, 1.6, at=(9.8, 12.7, 2.2)))
+  | group("finca/main_house")
+
+# Warm dark timber front reception door recessed in main arch
+finca_door = box(2.4, 0.22, 2.7, at=(0, 13.3, 1.55))
+  | mat("sabina_wood", color=(0.30, 0.19, 0.12), roughness=0.72)
+  | group("finca/main_house")
+
+# Arched ground-floor colonnade porch along south face of finca
+porch_deck = _terrace_slab(0, 11.4, 0.32, 22.8, 3.4, 0.24)
+  | group("finca/porch")
+
+_col_proto = cyl(0.24, 3.4, segs=12, z0=0.44)
+  | add(box(0.62, 0.62, 0.22, at=(0, 0, 0.55)))
+  | add(box(0.64, 0.64, 0.20, at=(0, 0, 3.74)))
+  | mat("stucco_white", color=(0.96, 0.94, 0.90), roughness=0.85)
+
+porch_cols = inst(_col_proto, at=[(-10.2, 9.9, 0), (-6.8, 9.9, 0), (-3.4, 9.9, 0), (3.4, 9.9, 0), (6.8, 9.9, 0), (10.2, 9.9, 0)], group="finca/porch", name="col")
+
+porch_lintel = box(22.4, 0.72, 0.65, at=(0, 9.9, 4.10))
+  | bevel("top_rim", 0.05, segs=1)
+  | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.86)
+  | group("finca/porch")
+
+porch_roof = _terrace_slab(0, 11.4, 4.12, 22.4, 3.3, 0.22)
+  | group("finca/porch")
+
+# Upper floor volume (Suite level including Room 21 overlooking the pool)
+finca_upper = _stucco(-1.5, 18.2, 6.20, 17.5, 8.2, 3.8)
+  | cut(box(1.9, 1.0, 2.2, at=(-5.8, 14.1, 5.5)))
+  | cut(box(2.2, 1.0, 2.2, at=(-0.5, 14.1, 5.5)))
+  | cut(box(1.9, 1.0, 2.2, at=(4.6, 14.1, 5.5)))
+  | group("finca/upper_suites")
+
+# Mediterranean pitched terracotta roof on main finca upper floor
+finca_roof = _roof(-1.5, 18.2, 8.1, 18.6, 9.1, 2.1)
+  | group("finca/roof")
+
+# Side lower roof wing (east reception extension)
+finca_east_wing = _stucco(10.0, 18.0, 2.25, 6.4, 8.6, 4.1)
+  | group("finca/east_wing")
+
+finca_east_roof = _roof(10.0, 18.0, 4.3, 7.0, 9.2, 1.35)
+  | group("finca/roof")
+
+# Classic Ibizan whitewashed chimney stacks
+_chimney_proto = box(0.95, 0.95, 2.2, z0=0)
+  | add(box(1.15, 1.15, 0.18, at=(0, 0, 2.2)))
+  | mat("stucco_white", color=(0.96, 0.94, 0.90), roughness=0.86)
+
+finca_chimneys = inst(_chimney_proto, at=[(-7.2, 18.5, 8.2), (3.8, 19.2, 8.2), (10.5, 17.2, 4.5)], group="finca/roof", name="chimney")
+
+# Room 21 Balcony overlooking the Club Tropicana pool
+balcony_rail_21 = box(5.8, 0.10, 0.95, at=(-0.5, 9.95, 4.70))
+  | mat("wrought_iron", color=(0.14, 0.14, 0.15), metallic=0.82, roughness=0.40)
+  | group("finca/upper_suites")
+
+# Room 24 Junior Suite tower (corner overlook toward pool & pink tennis court!)
+room24_tower = _stucco(11.2, 11.2, 3.65, 5.4, 5.2, 6.9)
+  | cut(_arch_cutter(1.8, 1.2, 2.4), at=(11.2, 8.6, 4.2))
+  | cut(_arch_cutter(1.6, 1.2, 2.3), at=(13.9, 11.2, 4.2))
+  | group("finca/room_24")
+
+room24_parapet = box(5.7, 5.5, 0.45, at=(11.2, 11.2, 7.25))
+  | mat("stucco_white", color=(0.96, 0.94, 0.90), roughness=0.85)
+  | group("finca/room_24")
+
+# Window shutters (iconic Balearic sage/slate blue-grey)
+_shutter_proto = box(0.48, 0.08, 1.75, z0=0)
+  | mat("ibiza_shutter", color=(0.30, 0.46, 0.56), roughness=0.65)
+finca_shutters = inst(_shutter_proto, at=[
+  (-10.9, 12.68, 1.4), (-8.7, 12.68, 1.4),
+  (8.7, 12.68, 1.4), (10.9, 12.68, 1.4),
+  (-6.9, 14.02, 4.7), (-4.7, 14.02, 4.7),
+  (3.5, 14.02, 4.7), (5.7, 14.02, 4.7)
+], group="finca/details", name="shutter")
+
+# Warm interior window glass backing
+_win_glass = box(1.8, 0.12, 1.9, z0=0)
+  | mat("window_glass", color=(0.18, 0.25, 0.30), metallic=0.2, roughness=0.12, emissive=(0.18, 0.13, 0.07))
+finca_windows = inst(_win_glass, at=[(-5.8, 14.2, 4.6), (-0.5, 14.2, 4.6), (4.6, 14.2, 4.6)], group="finca/details", name="window")
+
+# Rooftop iconic glowing PIKES wordmark facing the pool
+finca_sign = text3d("PIKES", height=0.85, depth=0.16)
+  | rot(90, 0, 0)
+  | move(-2.05, 9.52, 4.25)
+  | mat("pikes_pink_neon", color=(0.98, 0.22, 0.56), emissive=(0.92, 0.14, 0.46), roughness=0.30)
+  | group("finca/sign")
+
+# =============================================================================
+# 3. CLUB TROPICANA SWIMMING POOL & SUN TERRACE
+# =============================================================================
+
+# Raised limestone coping surround framing the legendary Wham! pool
+pool_coping = box(17.6, 10.2, 0.36, at=(4.0, 0.0, 0.18))
+  | cut(box(15.6, 8.2, 1.0, at=(4.0, 0.0, 0.20)))
+  | bevel("top_rim", 0.06, segs=1)
+  | mat("pool_coping", color=(0.93, 0.89, 0.82), roughness=0.68)
+  | group("pool/basin")
+
+# Aquamarine tiled basin rim liner
+pool_liner = box(15.6, 8.2, 0.24, at=(4.0, 0.0, 0.12))
+  | cut(box(15.1, 7.7, 0.8, at=(4.0, 0.0, 0.15)))
+  | mat("pool_tile", color=(0.14, 0.68, 0.78), roughness=0.30)
+  | group("pool/basin")
+
+# Shimmering Club Tropicana water surface
+pool_water = box(15.15, 7.75, 0.16, at=(4.0, 0.0, 0.21))
+  | mat("pool_water", color=(0.10, 0.78, 0.86), metallic=0.12, roughness=0.06, emissive=(0.02, 0.14, 0.18))
+  | group("pool/water")
+
+# Curved Roman entry steps into the shallow west end of pool
+_roman_step = cyl(2.1, 0.18, segs=16, z0=0.12)
+  | intersect(box(2.4, 4.4, 0.6, at=(-1.2, 0, 0.2)))
+  | move(-3.5, 0, 0)
+  | mat("pool_tile_light", color=(0.35, 0.82, 0.88), roughness=0.35)
+  | group("pool/basin")
+
+# Poolside Bar & Cabana (East edge of pool deck)
+pool_bar_base = box(3.4, 7.2, 1.15, at=(15.4, 0.2, 0.775))
+  | bevel("top_rim", 0.05, segs=1)
+  | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.84)
+  | group("pool/bar")
+
+pool_bar_top = box(3.8, 7.6, 0.12, at=(15.4, 0.2, 1.41))
+  | bevel("top_rim", 0.03, segs=1)
+  | mat("sabina_wood", color=(0.44, 0.29, 0.18), roughness=0.58)
+  | group("pool/bar")
+
+pool_bar_roof = box(4.4, 8.2, 0.18, at=(15.4, 0.2, 3.35))
+  | mat("thatch_roof", color=(0.76, 0.62, 0.38), roughness=0.92)
+  | group("pool/bar")
+
+pool_bar_posts = inst(_perg_post, at=[(13.8, -3.1, 0.2), (17.0, -3.1, 0.2), (13.8, 3.5, 0.2), (17.0, 3.5, 0.2)], group="pool/bar", name="bar_post")
+
+# Glowing retro bar sign strip
+pool_bar_neon = box(0.08, 4.2, 0.22, at=(13.5, 0.2, 3.12))
+  | mat("warm_neon", color=(1.0, 0.45, 0.68), emissive=(0.95, 0.28, 0.55), roughness=0.3)
+  | group("pool/bar")
+
+# Pool barstools
+_stool = cyl(0.22, 0.08, segs=12, z0=0.78)
+  | add(cyl(0.045, 0.78, segs=10, z0=0))
+  | add(cyl(0.20, 0.04, segs=12, z0=0))
+  | mat("sabina_wood", color=(0.38, 0.24, 0.15), roughness=0.65)
+pool_barstools = inst(_stool, at=[(13.1, -2.2, 0.2), (13.1, -1.0, 0.2), (13.1, 0.2, 0.2), (13.1, 1.4, 0.2), (13.1, 2.6, 0.2)], group="pool/bar", name="barstool")
+
+# Sun lounger prototype (wooden frame + plush white mattress + angled headrest)
+_lounger = box(0.78, 2.05, 0.24, at=(0, 0, 0.18))
+  | add(box(0.74, 1.98, 0.10, at=(0, 0, 0.34)))
+  | add(box(0.74, 0.58, 0.10, rot=(28, 0, 0), at=(0, 0.74, 0.48)))
+  | bevel("top_rim", 0.02, segs=1)
+  | mat("lounge_white", color=(0.96, 0.95, 0.92), roughness=0.78)
+
+pool_loungers_n = inst(_lounger, at=[
+  (-1.6, 6.9, 0.2), (0.2, 6.9, 0.2), (2.0, 6.9, 0.2),
+  (5.2, 6.9, 0.2), (7.0, 6.9, 0.2), (8.8, 6.9, 0.2)
+], group="pool/loungers", name="lounger_n")
+
+pool_loungers_s = inst(_lounger, at=[
+  (-1.6, -6.9, 0.2), (0.2, -6.9, 0.2), (2.0, -6.9, 0.2),
+  (5.2, -6.9, 0.2), (7.0, -6.9, 0.2), (8.8, -6.9, 0.2)
+], rot=[
+  (0, 0, 180), (0, 0, 180), (0, 0, 180),
+  (0, 0, 180), (0, 0, 180), (0, 0, 180)
+], group="pool/loungers", name="lounger_s")
+
+# Iconic striped pink-and-white poolside parasols
+_parasol_pole = cyl(0.035, 2.35, segs=8, z0=0)
+  | mat("sabina_wood", color=(0.45, 0.31, 0.20), roughness=0.70)
+_parasol_canopy = cone(1.25, 0.05, 0.55, segs=12, z0=2.05)
+  | mat("parasol_pink", color=(0.93, 0.48, 0.64), roughness=0.82)
+
+pool_parasols_pole = inst(_parasol_pole, at=[(-0.7, 7.2, 0.2), (2.9, 7.2, 0.2), (7.9, 7.2, 0.2), (-0.7, -7.2, 0.2), (6.1, -7.2, 0.2)], group="pool/parasols", name="p_pole")
+pool_parasols_top = inst(_parasol_canopy, at=[(-0.7, 7.2, 0.2), (2.9, 7.2, 0.2), (7.9, 7.2, 0.2), (-0.7, -7.2, 0.2), (6.1, -7.2, 0.2)], group="pool/parasols", name="p_top")
+
+# Oversized Balearic four-poster Daybeds along the south edge of pool deck
+_daybed_frame = box(2.4, 2.4, 0.32, z0=0.16)
+  | add(cyl(0.06, 2.3, segs=8, at=(-1.1, -1.1, 0.16)))
+  | add(cyl(0.06, 2.3, segs=8, at=(1.1, -1.1, 0.16)))
+  | add(cyl(0.06, 2.3, segs=8, at=(-1.1, 1.1, 0.16)))
+  | add(cyl(0.06, 2.3, segs=8, at=(1.1, 1.1, 0.16)))
+  | add(box(2.5, 2.5, 0.10, at=(0, 0, 2.42)))
+  | mat("lounge_white", color=(0.96, 0.94, 0.90), roughness=0.80)
+
+pool_daybeds = inst(_daybed_frame, at=[(0.0, -11.4, 0.2), (4.2, -11.4, 0.2), (8.4, -11.4, 0.2)], group="pool/daybeds", name="daybed")
+
+# Playful pink flamingo float in the Club Tropicana pool!
+flamingo_float = torus(0.55, 0.19, segs=18, rings=10, at=(0, 0, 0))
+  | add(cyl(0.11, 0.58, segs=10, at=(0.55, 0, 0.32)))
+  | add(sphere(0.16, segs=10, rings=8, at=(0.58, 0, 0.64)))
+  | move(5.6, 0.8, 0.34)
+  | mat("flamingo_pink", color=(0.98, 0.38, 0.62), roughness=0.36)
+  | group("pool/props")
+
+# =============================================================================
+# 4. PLAZA MAYOR, ROOM 39 RESTAURANT & PAMELA'S PINK COURTYARD (West)
+# =============================================================================
+
+# Room 39 Restaurant whitewashed main hall
+room39_building = _stucco(-18.2, 6.5, 2.35, 9.5, 11.2, 4.3)
+  | cut(_arch_cutter(2.4, 2.0, 3.0), at=(-13.5, 4.5, 0.2))
+  | cut(_arch_cutter(2.4, 2.0, 3.0), at=(-13.5, 8.5, 0.2))
+  | group("courtyard/room_39")
+
+room39_roof = _roof(-18.2, 6.5, 4.5, 10.2, 11.9, 1.65)
+  | group("courtyard/room_39")
+
+# Pamela's iconic hot-pink courtyard wall & arched doorway!
+pamelas_wall = box(0.65, 10.8, 3.6, at=(-12.6, 0.2, 2.0))
+  | cut(_arch_cutter(2.4, 1.4, 2.9), at=(-12.6, -2.0, 0.2))
+  | bevel("top_rim", 0.05, segs=1)
+  | mat("pamelas_pink", color=(0.91, 0.36, 0.55), roughness=0.78)
+  | group("courtyard/pamelas")
+
+# Room 39 Outdoor Dining Pergola covering Plaza Mayor
+plaza_posts = inst(_perg_post, at=[
+  (-13.2, -3.5, 0.2), (-9.2, -3.5, 0.2), (-5.8, -3.5, 0.2),
+  (-13.2, 2.8, 0.2), (-9.2, 2.8, 0.2), (-5.8, 2.8, 0.2)
+], group="courtyard/pergola", name="plaza_post")
+
+plaza_slats = inst(_perg_slat, at=[
+  (-12.6, -0.35, 3.06), (-11.7, -0.35, 3.06), (-10.8, -0.35, 3.06),
+  (-9.9, -0.35, 3.06), (-9.0, -0.35, 3.06), (-8.1, -0.35, 3.06),
+  (-7.2, -0.35, 3.06), (-6.3, -0.35, 3.06)
+], group="courtyard/pergola", name="plaza_slat")
+
+# Plaza Mayor dining tables (round wooden tops + pedestals)
+_dining_table = cyl(0.85, 0.08, segs=16, z0=0.76)
+  | add(cyl(0.08, 0.76, segs=10, z0=0))
+  | add(cyl(0.42, 0.05, segs=12, z0=0))
+  | mat("sabina_wood", color=(0.45, 0.30, 0.20), roughness=0.68)
+
+plaza_tables = inst(_dining_table, at=[
+  (-10.8, -2.0, 0.2), (-7.8, -2.0, 0.2),
+  (-10.8, 1.0, 0.2), (-7.8, 1.0, 0.2),
+  (-10.8, -5.8, 0.2), (-7.8, -5.8, 0.2)
+], group="courtyard/dining", name="table")
+
+# Warm glowing festoon string lights overhead in Plaza Mayor
+_bulb_proto = sphere(0.11, segs=8, rings=6)
+  | mat("festoon_glow", color=(1.0, 0.88, 0.62), emissive=(1.0, 0.76, 0.35), roughness=0.2)
+
+plaza_lights = inst(_bulb_proto, at=[
+  (-12.2, -2.8, 3.22), (-10.4, -2.8, 3.16), (-8.6, -2.8, 3.16), (-6.8, -2.8, 3.22),
+  (-12.2, 0.2, 3.22), (-10.4, 0.2, 3.16), (-8.6, 0.2, 3.16), (-6.8, 0.2, 3.22),
+  (-12.2, 2.5, 3.22), (-10.4, 2.5, 3.16), (-8.6, 2.5, 3.16), (-6.8, 2.5, 3.22)
+], group="courtyard/lights", name="festoon")
+
+# =============================================================================
+# 5. FREDDIES NIGHTCLUB (Legendary Freddie Mercury Suite -> Disco!)
+# =============================================================================
+
+# Outer whitewashed walls with cutaway dark roof for interior disco-ball peek
+freddies_walls = _stucco(20.6, 9.2, 2.25, 10.6, 9.2, 4.1)
+  | cut(box(8.8, 7.4, 3.6, at=(20.6, 9.2, 2.6)))
+  | cut(_arch_cutter(2.3, 2.0, 3.0), at=(15.3, 8.2, 0.2))
+  | group("freddies/building")
+
+# Dark velvet dancefloor inside Freddies
+freddies_floor = box(8.7, 7.3, 0.14, at=(20.6, 9.2, 0.27))
+  | mat("freddies_velvet", color=(0.14, 0.06, 0.12), roughness=0.88)
+  | group("freddies/interior")
+
+# DJ booth right beside the crowd (true to Pikes' intimate scale!)
+freddies_dj = box(2.4, 1.0, 1.15, at=(23.2, 9.2, 0.90))
+  | mat("dj_booth", color=(0.12, 0.10, 0.16), metallic=0.45, roughness=0.35)
+  | group("freddies/interior")
+
+# Iconic shimmering disco ball suspended over Freddies dancefloor
+freddies_disco_ball = sphere(0.68, segs=24, rings=14, at=(20.2, 9.2, 3.95))
+  | mat("disco_mirror", color=(0.94, 0.96, 1.0), metallic=1.0, roughness=0.05, emissive=(0.28, 0.14, 0.34))
+  | group("freddies/interior")
+
+# Magenta-purple glowing club neon accents framing Freddies roofline & doorway
+freddies_neon = box(0.14, 4.6, 0.20, at=(15.22, 8.2, 3.72))
+  | mat("club_magenta", color=(0.98, 0.18, 0.68), emissive=(0.95, 0.12, 0.58), roughness=0.25)
+  | group("freddies/sign")
+
+freddies_sign = text3d("FREDDIES", height=0.52, depth=0.12)
+  | rot(90, 0, -90)
+  | move(15.20, 10.1, 3.85)
+  | mat("club_magenta", color=(0.98, 0.18, 0.68), emissive=(0.95, 0.12, 0.58), roughness=0.25)
+  | group("freddies/sign")
+
+# =============================================================================
+# 6. HOT PINK TENNIS COURT (World-famous Pikes Ibiza icon!)
+# =============================================================================
+
+# Signature hot-pink / magenta playing surface (regulation scaled compact footprint)
+tennis_surface = box(20.6, 11.4, 0.16, at=(18.6, -24.6, 0.14))
+  | bevel("top_rim", 0.03, segs=1)
+  | mat("tennis_hot_pink", color=(0.88, 0.25, 0.54), roughness=0.76)
+  | group("tennis/court")
+
+# Crisp white court boundary & service lines (slightly raised z to avoid z-fighting)
+_tl_base_n = box(18.4, 0.14, 0.04, at=(18.6, -19.7, 0.24))
+_tl_base_s = box(18.4, 0.14, 0.04, at=(18.6, -29.5, 0.24))
+_tl_side_w = box(0.14, 9.8, 0.04, at=(9.4, -24.6, 0.24))
+_tl_side_e = box(0.14, 9.8, 0.04, at=(27.8, -24.6, 0.24))
+_tl_sgl_n = box(18.4, 0.10, 0.04, at=(18.6, -20.8, 0.24))
+_tl_sgl_s = box(18.4, 0.10, 0.04, at=(18.6, -28.4, 0.24))
+_tl_srv_w = box(0.10, 7.6, 0.04, at=(14.0, -24.6, 0.24))
+_tl_srv_e = box(0.10, 7.6, 0.04, at=(23.2, -24.6, 0.24))
+_tl_ctr = box(9.2, 0.10, 0.04, at=(18.6, -24.6, 0.24))
+
+tennis_lines = _tl_base_n
+  | add(_tl_base_s) | add(_tl_side_w) | add(_tl_side_e)
+  | add(_tl_sgl_n) | add(_tl_sgl_s) | add(_tl_srv_w)
+  | add(_tl_srv_e) | add(_tl_ctr)
+  | mat("court_white", color=(0.98, 0.98, 0.98), roughness=0.55)
+  | group("tennis/court")
+
+# Tennis net & steel posts
+tennis_net = box(0.06, 10.6, 0.98, at=(18.6, -24.6, 0.72))
+  | mat("tennis_net", color=(0.94, 0.94, 0.95), roughness=0.80)
+  | group("tennis/net")
+
+tennis_net_tape = box(0.09, 10.6, 0.10, at=(18.6, -24.6, 1.18))
+  | mat("court_white", color=(0.99, 0.99, 0.99), roughness=0.50)
+  | group("tennis/net")
+
+_fence_post = cyl(0.055, 2.8, segs=8, z0=0.22)
+  | mat("fence_dark", color=(0.18, 0.22, 0.20), metallic=0.65, roughness=0.45)
+
+tennis_fence_posts = inst(_fence_post, at=[
+  (8.5, -19.1, 0), (13.5, -19.1, 0), (18.6, -19.1, 0), (23.7, -19.1, 0), (28.7, -19.1, 0),
+  (8.5, -30.1, 0), (13.5, -30.1, 0), (18.6, -30.1, 0), (23.7, -30.1, 0), (28.7, -30.1, 0),
+  (8.5, -24.6, 0), (28.7, -24.6, 0)
+], group="tennis/fence", name="f_post")
+
+# Umpire chair beside the net
+umpire_chair = box(0.9, 0.9, 1.8, at=(18.6, -18.4, 1.12))
+  | add(box(0.8, 0.12, 0.65, at=(18.6, -18.0, 2.34)))
+  | mat("stucco_white", color=(0.96, 0.94, 0.90), roughness=0.72)
+  | group("tennis/props")
+
+# =============================================================================
+# 7. SUNSET TERRACE & GARDEN BAR (West / South-West)
+# =============================================================================
+
+sunset_deck = _terrace_slab(-22.5, -9.2, 0.16, 13.5, 13.0, 0.26)
+  | group("sunset_terrace/deck")
+
+# Circular whitewashed Garden Bar with timber counter
+garden_bar = cyl(2.2, 1.08, segs=24, at=(-22.5, -9.2, 0.29), z0=0.29)
+  | mat("stucco_white", color=(0.96, 0.93, 0.89), roughness=0.84)
+  | group("sunset_terrace/bar")
+
+garden_bar_top = cyl(2.45, 0.12, segs=24, at=(-22.5, -9.2, 1.37), z0=1.37)
+  | mat("sabina_wood", color=(0.44, 0.28, 0.18), roughness=0.58)
+  | group("sunset_terrace/bar")
+
+garden_bar_canopy = cone(3.2, 0.25, 1.3, segs=12, at=(-22.5, -9.2, 3.05), z0=3.05)
+  | mat("thatch_roof", color=(0.76, 0.62, 0.38), roughness=0.90)
+  | group("sunset_terrace/bar")
+
+garden_bar_posts = inst(_perg_post, at=[
+  (-24.4, -10.8, 0.29), (-20.6, -10.8, 0.29), (-24.4, -7.6, 0.29), (-20.6, -7.6, 0.29)
+], group="sunset_terrace/bar", name="gb_post")
+
+# Sunset lounge benches facing west
+_sofa_l = box(2.6, 0.9, 0.52, z0=0)
+  | add(box(2.6, 0.22, 0.85, at=(0, -0.34, 0)))
+  | bevel("top_rim", 0.04, segs=1)
+  | mat("lounge_white", color=(0.96, 0.93, 0.89), roughness=0.82)
+
+sunset_sofas = inst(_sofa_l, at=[
+  (-26.8, -12.6, 0.29), (-26.8, -5.8, 0.29), (-18.2, -13.2, 0.29)
+], rot=[(0, 0, -90), (0, 0, -90), (0, 0, 180)], group="sunset_terrace/lounge", name="sofa")
+
+# =============================================================================
+# 8. GARDEN SUITES (Rooms 1-4) & ROCKOVERY PAVILION (South)
+# =============================================================================
+
+_casita_proto = box(5.4, 4.6, 3.2, z0=0)
+  | bevel("top_rim", 0.08, segs=1)
+  | mat("stucco_white", color=(0.955, 0.935, 0.895), roughness=0.86)
+
+garden_suites = inst(_casita_proto, at=[
+  (-13.5, -24.5, 0.08), (-6.2, -24.5, 0.08), (1.1, -24.5, 0.08)
+], group="gardens/suites", name="suite")
+
+# Terracotta flat shade canopies & private courtyard walls for garden suites
+_suite_roof = box(5.8, 5.0, 0.22, z0=3.2)
+  | mat("terracotta_roof", color=(0.74, 0.36, 0.24), roughness=0.82)
+garden_suite_roofs = inst(_suite_roof, at=[
+  (-13.5, -24.5, 0.08), (-6.2, -24.5, 0.08), (1.1, -24.5, 0.08)
+], group="gardens/suites", name="suite_roof")
+
+# Alfresco soaking tubs on private suite terraces
+_tub_proto = cyl(0.75, 0.62, segs=16, z0=0.08)
+  | cut(cyl(0.60, 0.55, segs=16, z0=0.22))
+  | mat("pool_coping", color=(0.94, 0.92, 0.88), roughness=0.35)
+garden_tubs = inst(_tub_proto, at=[
+  (-13.5, -20.8, 0.0), (-6.2, -20.8, 0.0), (1.1, -20.8, 0.0)
+], group="gardens/suites", name="tub")
+
+# Rockovery Yoga & Wellness Timber Deck Pavilion
+rockovery_deck = box(6.8, 5.2, 0.22, at=(-10.0, -32.2, 0.19))
+  | mat("sabina_wood", color=(0.56, 0.40, 0.26), roughness=0.78)
+  | group("gardens/rockovery")
+
+rockovery_roof = box(7.2, 5.6, 0.18, at=(-10.0, -32.2, 3.15))
+  | mat("thatch_roof", color=(0.76, 0.62, 0.38), roughness=0.90)
+  | group("gardens/rockovery")
+
+rockovery_posts = inst(_perg_post, at=[
+  (-13.0, -34.4, 0.22), (-7.0, -34.4, 0.22), (-13.0, -30.0, 0.22), (-7.0, -30.0, 0.22)
+], group="gardens/rockovery", name="rk_post")
+
+# =============================================================================
+# 9. MEDITERRANEAN FLORA: PALMS, CYPRESSES, OLIVES & BOUGAINVILLEA
+# =============================================================================
+
+# Palm tree prototype (tapered trunk + sculpted frond crown)
+_palm_trunk = cone(0.32, 0.18, 6.2, segs=10, z0=0)
+  | mat("palm_trunk", color=(0.48, 0.36, 0.24), roughness=0.90)
+
+_palm_crown = [
+  cone(1.15, 0.08, 0.55, segs=7, at=(1.35 * cos(k * pi / 4), 1.35 * sin(k * pi / 4), 5.95))
+  | rot(26 * sin(k * pi / 4), -26 * cos(k * pi / 4), k * 45)
+  for k in range(8)
+]
+_palm_foliage = add(_palm_crown)
+  | mat("palm_leaf", color=(0.24, 0.48, 0.22), roughness=0.76)
+
+_palm_pts = [
+  (-3.8, 7.6, 0.2), (11.6, 6.8, 0.2), (13.4, -7.8, 0.2),
+  (-5.2, -9.8, 0.2), (24.0, -14.0, 0.08), (-16.8, -14.2, 0.2),
+  (-28.0, -2.0, 0.2), (28.5, 4.0, 0.2), (2.0, -18.5, 0.08)
+]
+palms_trunks = inst(_palm_trunk, at=_palm_pts, scale=[(0.9,0.9,0.9), (1.1,1.1,1.1), (1.0,1.0,1.05), (0.95,0.95,0.95), (1.12,1.12,1.12), (1.0,1.0,1.0), (1.05,1.05,1.08), (0.92,0.92,0.95), (1.0,1.0,1.0)], group="landscape/flora", name="palm_trunk")
+palms_crowns = inst(_palm_foliage, at=_palm_pts, scale=[(0.9,0.9,0.9), (1.1,1.1,1.1), (1.0,1.0,1.05), (0.95,0.95,0.95), (1.12,1.12,1.12), (1.0,1.0,1.0), (1.05,1.05,1.08), (0.92,0.92,0.95), (1.0,1.0,1.0)], group="landscape/flora", name="palm_crown")
+
+# Slender Italian Cypress trees lining the north hillside and entrance
+_cypress = cone(0.75, 0.08, 7.8, segs=10, z0=0.8)
+  | add(cyl(0.18, 0.9, segs=8, z0=0))
+  | mat("cypress_green", color=(0.16, 0.34, 0.17), roughness=0.84)
+
+cypresses = inst(_cypress, at=[
+  (-18.5, 19.5, 0.2), (-15.0, 21.0, 0.2), (-11.0, 25.0, 0.5),
+  (17.0, 22.0, 0.2), (21.5, 20.0, 0.2), (26.5, 16.5, 0.2),
+  (-31.0, -20.0, 0.08), (-20.0, -22.0, 0.08), (30.5, -26.0, 0.08)
+], group="landscape/flora", name="cypress")
+
+# Rounded Mediterranean Olive / Pine canopies
+_olive_canopy = icosphere(2.2, subdiv=1)
+  | scale(1.15, 1.0, 0.72)
+  | move(0, 0, 3.6)
+  | add(cyl(0.28, 3.2, segs=8, z0=0))
+  | mat("olive_green", color=(0.30, 0.44, 0.25), roughness=0.88)
+
+olives = inst(_olive_canopy, at=[
+  (-27.5, 14.0, 0.2), (-23.0, 24.5, 0.4), (27.5, 25.5, 0.4),
+  (30.5, -8.5, 0.08), (-29.0, 22.0, 0.2), (4.5, -31.5, 0.08)
+], group="landscape/flora", name="olive")
+
+# Flowering vibrant Bougainvillea clusters climbing walls & pergolas
+_boug_proto = icosphere(0.95, subdiv=1)
+  | scale(1.2, 0.85, 0.75)
+  | mat("bougainvillea", color=(0.86, 0.16, 0.46), roughness=0.80)
+
+bougainvillea = inst(_boug_proto, at=[
+  (-12.4, 3.8, 3.6), (-12.4, -3.2, 3.5),
+  (-4.2, 9.7, 4.1), (6.4, 9.7, 4.1),
+  (15.2, 5.2, 3.7), (-25.8, -22.3, 4.0)
+], group="landscape/flora", name="boug")
+
+# Grounding terracotta amphorae planters around the courtyard & pool
+_planter = cone(0.32, 0.46, 0.72, segs=12, z0=0)
+  | add(icosphere(0.42, subdiv=1, at=(0, 0, 0.92)))
+  | mat("terracotta_pot", color=(0.76, 0.39, 0.24), roughness=0.82)
+
+planters = inst(_planter, at=[
+  (-3.2, 9.3, 0.2), (3.2, 9.3, 0.2),
+  (-4.2, 3.4, 0.2), (-4.2, -3.4, 0.2),
+  (14.5, 5.6, 0.2), (14.5, -5.2, 0.2)
+], group="landscape/flora", name="planter")
