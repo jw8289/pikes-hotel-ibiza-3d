@@ -1,0 +1,90 @@
+name: Sculta Digital Twin Build & Verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sculta/**'
+      - 'scripts/**'
+      - 'data/**'
+      - '.github/workflows/sculta-build.yml'
+  pull_request:
+    branches: [main]
+  schedule:
+    # Automated daily verification run (06:00 UTC)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Sculta v0.5.1 (Linux x86_64)
+        run: |
+          mkdir -p "$HOME/.local/bin" /tmp/sculta
+          curl -fsSL -o /tmp/sculta/sculta.tar.gz \
+            https://github.com/wrong-nebula/sculta/releases/download/v0.5.1/sculta-linux-x86_64-musl.tar.gz
+          tar -xzf /tmp/sculta/sculta.tar.gz -C /tmp/sculta
+          cp /tmp/sculta/sculta "$HOME/.local/bin/sculta"
+          chmod +x "$HOME/.local/bin/sculta"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/sculta" --version
+
+      - name: Regenerate v3 Sculta script from OSM snapshot
+        run: |
+          python3 scripts/generate_v3_sculta.py
+
+      - name: Strictly evaluate & export 3D formats (GLB, STL, USDZ, OBJ)
+        run: |
+          mkdir -p exports renders
+          sculta eval --strict --scene \
+            --out exports/pikes_hotel_ibiza.glb \
+            sculta/pikes_hotel_ibiza_v3.sculta
+          sculta eval --strict --scene \
+            --out exports/pikes_hotel_ibiza.stl \
+            sculta/pikes_hotel_ibiza_v3.sculta
+          sculta convert exports/pikes_hotel_ibiza.glb \
+            -o exports/pikes_hotel_ibiza.usdz,exports/pikes_hotel_ibiza.obj
+
+      - name: Render studio verification previews (ISO & TOP)
+        run: |
+          sculta render --scene --view iso --size 1024 --aa \
+            --out renders/pikes_v3_iso.png \
+            sculta/pikes_hotel_ibiza_v3.sculta
+          sculta render --scene --view top --size 1024 --aa \
+            --out renders/pikes_v3_top.png \
+            sculta/pikes_hotel_ibiza_v3.sculta
+
+      - name: Sanity-check generated assets
+        run: |
+          ls -lh exports/ renders/
+          test -s exports/pikes_hotel_ibiza.glb
+          test -s exports/pikes_hotel_ibiza.stl
+          test -s exports/pikes_hotel_ibiza.usdz
+          test -s exports/pikes_hotel_ibiza.obj
+          test -s renders/pikes_v3_iso.png
+          test -s renders/pikes_v3_top.png
+
+      - name: Upload built 3D exports & renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: pikes-hotel-ibiza-3d-v3
+          path: |
+            exports/pikes_hotel_ibiza.glb
+            exports/pikes_hotel_ibiza.stl
+            exports/pikes_hotel_ibiza.usdz
+            exports/pikes_hotel_ibiza.obj
+            renders/pikes_v3_iso.png
+            renders/pikes_v3_top.png
+          retention-days: 30

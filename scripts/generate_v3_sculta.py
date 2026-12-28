@@ -8,8 +8,11 @@ Sources:
 Origin: 38.99100° N, 1.32015° E  |  Units: meters (m)  |  Up: +Z
 """
 import json, math
+from pathlib import Path
 
-with open("/tmp/pikes_osm.json") as f:
+ROOT = Path(__file__).resolve().parents[1]
+OSM_PATH = ROOT / "data" / "pikes_osm.json"
+with open(OSM_PATH) as f:
     data = json.load(f)
 
 nodes = {e["id"]: (e["lat"], e["lon"]) for e in data["elements"] if e["type"] == "node"}
