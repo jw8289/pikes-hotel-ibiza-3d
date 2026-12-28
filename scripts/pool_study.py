@@ -60,8 +60,8 @@ def prism(name,p,low,high,c):
 
 
 # Rounded ladder end, stepped return at the frontage and circular table inset.
-outline = (arc(3.6,-.35,1.65,-90,0)+arc(4.25,.95,1,0,90)
-           +arc(1.1,1.65,.3,90,180)+arc(.55,1.65,.25,0,-90)
+outline = (arc(3.6,-.35,1.65,-90,0)+arc(4.25,.65,1,0,90)
+           +arc(.925,1.525,.125,90,180)+arc(.675,1.525,.125,0,-90)[1:]
            +[(-3.4,1.4)]+arc(-4.45,1.4,1.05,0,-180)
            +arc(-5.5,.9,.5,90,180)+arc(-5,-1.85,1,180,270))
 deck = box('Lower terrace',0,0,-.65,16,11,.65,sand,0)
@@ -110,10 +110,10 @@ for x,y,z in [(3.45,3.7,.24),(5.65,3.7,.24),(7,1,0),(-3.8,-4.1,0),(-.9,-3.8,0),(
     disc('Base',x,y,z,.81,.2,wood)
     disc('Round bed',x,y,z+.2,1,.19,white)
     box('Cushion',x,y+.23,z+.39,.72,.4,.16,pink,.075)
-for x in (3.2,3.85):
-    for y in (-2.32,-1.83):
-        disc('Ladder',x,y,-.12,.034,.69,'A4A6AD')
-    b.ops.mesh.primitive_torus_add(major_radius=.245,minor_radius=.034,location=(x,-2.075,.57),rotation=(0,pi/2,0))
+for x in (3.52,3.95):
+    for y in (1.40,1.90):
+        disc('Ladder',x,y,-.12,.024,.255,'A4A6AD')
+    b.ops.mesh.primitive_torus_add(major_radius=.25,minor_radius=.024,location=(x,1.65,.135),rotation=(0,pi/2,0))
     hoop = finish('Ladder bend','A4A6AD')
     # Keep upper half only.
     import bmesh
@@ -123,6 +123,10 @@ for x in (3.2,3.85):
                           plane_co=(0,0,0),plane_no=(1,0,0),clear_outer=True)
     bm.to_mesh(hoop.data)
     bm.free()
+
+for i in range(4):
+    panel = box("Shower screen",7.25+.85*sin((i-1.5)*.45),2.6+.85*cos((i-1.5)*.45),.24,.40,.11,1.8,"BC765A")
+    panel.rotation_euler.z = -(i-1.5)*.45
 
 # Separate DJ booth. Red roof marker stands in for sculpture.
 box('Booth base',-7,0,0,1.7,3.5,.94,blue)
@@ -135,7 +139,7 @@ box('Turf',-7,0,2.58,1.84,3.64,.05,'779342')
 box('Crocodile marker',-7,0,2.63,.55,2.65,.23,red,.11)
 
 b.ops.object.select_all(action='SELECT')
-b.ops.export_scene.gltf(filepath=str(out/'Pikes-Pool.glb'),export_format='GLB',use_selection=True)
+b.ops.export_scene.gltf(filepath=str(out/'Pikes-Pool-R2.glb'),export_format='GLB',use_selection=True)
 scene.render.engine='CYCLES'
 scene.cycles.use_denoising=False
 scene.cycles.samples=5
@@ -151,5 +155,18 @@ camera.rotation_euler=(Vector((0,0,1))-camera.location).to_track_quat('-Z','Y').
 camera.data.type='ORTHO'
 camera.data.ortho_scale=20.5
 scene.render.resolution_x,scene.render.resolution_y=1440,1050
-scene.render.filepath=str(out/'Pikes-Pool.png')
+scene.render.filepath=str(out/'Pikes-Pool-R2.png')
 b.ops.render.render(write_still=True)
+
+# Approximate camera parameters from pool_fit.py, fixed for repeatable renders.
+camera.data.type='PERSP'
+camera.data.sensor_fit='HORIZONTAL'
+scene.render.resolution_x,scene.render.resolution_y=1229,1536
+for label,x,y,z,yaw,pitch,f in [
+        ('P05',.0475,-27.8,5,.038,-.1224,5760.6574),
+        ('P01',-7.1859,-10.2436,4.2491,.7133,-.1117,3714.6537)]:
+    camera.location=(x,y,z)
+    camera.rotation_euler=(pi/2+pitch,0,-yaw)
+    camera.data.lens=f*camera.data.sensor_width/1229
+    scene.render.filepath=str(out/f'Pikes-{label}.png')
+    b.ops.render.render(write_still=True)
