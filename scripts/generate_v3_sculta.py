@@ -111,19 +111,56 @@ out.append("# --- 2. GROUND FLOOR (level_gf) ---")
 GF0 = 0.22
 GF1 = 3.55
 
-# Authentic whitewashed lime-stucco buildings (exact OSM footprints)
-out.append(f"main_finca_gf = extrude2d({fmt_pts(poly_xy(511047005))}, {GF0}, {GF1}) | mat(\"stucco_white\", color=(0.945,0.928,0.892), roughness=0.88) | group(\"level_gf/main_finca\")")
-out.append(f"north_wing_gf = extrude2d({fmt_pts(poly_xy(321367722))}, {GF0}, {GF1}) | mat(\"stucco_white\", color=(0.945,0.928,0.892), roughness=0.88) | group(\"level_gf/north_wing\")")
-out.append(f"east_wing_gf = extrude2d({fmt_pts(poly_xy(321367987))}, {GF0}, {GF1}) | mat(\"stucco_cream\", color=(0.92,0.87,0.79), roughness=0.88) | group(\"level_gf/east_wing\")")
-out.append(f"north_out_gf = extrude2d({fmt_pts(poly_xy(321367724))}, {GF0}, {GF1-0.4}) | mat(\"stucco_white\", color=(0.94,0.92,0.88), roughness=0.88) | group(\"level_gf/north_out\")")
+# Authentic sunlit Ibizan YELLOW/OCHRE finca walls (verified from user photos 1, 6, 8, 9, 10!)
+out.append(f"main_finca_gf = extrude2d({fmt_pts(poly_xy(511047005))}, {GF0}, {GF1}) | mat(\"finca_yellow\", color=(0.94,0.80,0.46), roughness=0.87) | group(\"level_gf/main_finca\")")
+out.append(f"north_wing_gf = extrude2d({fmt_pts(poly_xy(321367722))}, {GF0}, {GF1}) | mat(\"finca_yellow\", color=(0.93,0.79,0.45), roughness=0.87) | group(\"level_gf/north_wing\")")
+out.append(f"east_wing_gf = extrude2d({fmt_pts(poly_xy(321367987))}, {GF0}, {GF1}) | mat(\"stucco_cream\", color=(0.92,0.86,0.75), roughness=0.88) | group(\"level_gf/east_wing\")")
+out.append(f"north_out_gf = extrude2d({fmt_pts(poly_xy(321367724))}, {GF0}, {GF1-0.4}) | mat(\"finca_yellow\", color=(0.93,0.79,0.45), roughness=0.88) | group(\"level_gf/north_out\")")
 out.append(f"sw_wing_gf = extrude2d({fmt_pts(sw_pts)}, {GF0}, {GF1-0.25}) | mat(\"stucco_white\", color=(0.95,0.935,0.90), roughness=0.87) | group(\"level_gf/garden_suites\")")
 out.append(f"se_bldg_gf = extrude2d({fmt_pts(poly_xy(321367725))}, {GF0}, {GF1-0.35}) | mat(\"stucco_sand\", color=(0.89,0.81,0.70), roughness=0.88) | group(\"level_gf/se_building\")")
-out.append(f"south_gate_bldg = extrude2d({fmt_pts(poly_xy(511047004))}, {GF0}, {GF1-0.55}) | mat(\"stucco_white\", color=(0.94,0.92,0.88), roughness=0.88) | group(\"level_gf/entrance\")")
+out.append(f"south_gate_bldg = extrude2d({fmt_pts(poly_xy(511047004))}, {GF0}, {GF1-0.55}) | mat(\"finca_yellow\", color=(0.92,0.78,0.45), roughness=0.88) | group(\"level_gf/entrance\")")
 out.append(f"nw_out_gf = extrude2d({fmt_pts(poly_xy(511047006))}, {GF0}, {GF1-0.55}) | mat(\"stucco_white\", color=(0.94,0.92,0.88), roughness=0.88) | group(\"level_gf/nw_out\")")
 
-# Pamela's iconic candy-pink courtyard wall & terracotta paving inside U-notch
-out.append("pamelas_wall = box(9.8, 0.55, 3.2) | rot(0,0,12) | move(-16.2, 22.8, 1.85) | mat(\"pamelas_pink\", color=(0.90,0.42,0.58), roughness=0.82) | group(\"level_gf/pamelas\")")
-out.append("pamelas_floor = box(10.6, 9.2, 0.12) | rot(0,0,12) | move(-15.8, 17.5, 0.44) | mat(\"terracotta_paving\", color=(0.82,0.62,0.50), roughness=0.88) | group(\"level_gf/pamelas\")")
+# --- PHOTO-VERIFIED PAMELA'S PINK COURTYARD, STONE ARCH & HANGING DISCO BALLS (Photos 2, 4, 5, 7) ---
+out.append("pamelas_wall = box(10.2, 0.58, 3.35) | rot(0,0,12) | move(-16.2, 22.8, 1.90) | mat(\"pamelas_hot_pink\", color=(0.92,0.24,0.52), roughness=0.82) | group(\"level_gf/pamelas\")")
+out.append("pamelas_floor = box(10.8, 9.6, 0.14) | rot(0,0,12) | move(-15.8, 17.4, 0.44) | mat(\"terracotta_paving\", color=(0.78,0.46,0.34), roughness=0.86) | group(\"level_gf/pamelas\")")
+# Natural marès stone archway with dark-studded double wooden doors open outward!
+out.append("pamelas_stone_arch = box(3.8, 0.85, 3.25) | cut(box(2.1, 1.4, 2.35, at=(0,0,-0.45))) | rot(0,0,12) | move(-17.4, 22.65, 1.85) | mat(\"mares_stone\", color=(0.71,0.59,0.45), roughness=0.92) | group(\"level_gf/pamelas\")")
+out.append("pamelas_arch_tile = box(4.2, 1.12, 0.22) | rot(0,0,12) | move(-17.4, 22.65, 3.55) | mat(\"terracotta_muted\", color=(0.76,0.38,0.26), roughness=0.84) | group(\"level_gf/pamelas\")")
+out.append("_pam_door = box(0.92, 0.10, 2.30, z0=0) | mat(\"dark_sabina\", color=(0.17,0.12,0.10), roughness=0.76)")
+out.append("pamelas_doors = inst(_pam_door, at=[(-18.7,21.9,0.48),(-16.1,22.45,0.48)], rot=[(0,0,-58),(0,0,82)], group=\"level_gf/pamelas\", name=\"pam_door\")")
+# Hot-pink dining tables inside Pamela's courtyard
+out.append("_pink_tbl = box(1.35, 0.90, 0.08, z0=0.74) | add(box(0.08, 0.08, 0.74, at=(-0.55,-0.34,0))) | add(box(0.08, 0.08, 0.74, at=(0.55,-0.34,0))) | add(box(0.08, 0.08, 0.74, at=(-0.55,0.34,0))) | add(box(0.08, 0.08, 0.74, at=(0.55,0.34,0))) | mat(\"pamelas_hot_pink\", color=(0.94,0.30,0.58), roughness=0.62)")
+out.append("pamelas_tables = inst(_pink_tbl, at=[(-17.6,17.2,0.50),(-14.6,17.8,0.50),(-16.4,15.0,0.50)], rot=[(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/pamelas\", name=\"pink_table\")")
+# Staircase with terracotta treads & mosaic-style risers beside pink wall (Photo 7)
+for _s in range(5):
+    _sz = 0.22 * (_s + 1)
+    out.append(f"pam_stair_{_s} = box(1.6, 0.36, {_sz:.2f}) | rot(0,0,12) | move(-12.4, {20.4 + _s*0.36:.2f}, {0.48 + _sz/2:.2f}) | mat(\"terracotta_paving\", color=(0.82,0.44,0.30), roughness=0.80) | group(\"level_gf/pamelas\")")
+# Hanging silver mirror disco balls across Pamela's courtyard!
+out.append("_disco_ball = sphere(0.32, segs=16, rings=10) | mat(\"disco_mirror\", color=(0.96,0.97,1.0), metallic=1.0, roughness=0.05, emissive=(0.24,0.14,0.28))")
+out.append("courtyard_disco_balls = inst(_disco_ball, at=[(-17.8,19.4,3.45),(-15.8,20.2,3.62),(-14.2,18.8,3.38),(-16.6,17.2,3.55),(-14.8,16.4,3.42)], group=\"level_gf/pamelas\", name=\"disco\")")
+# Bougainvillea clusters cascading over Pamela's pink wall & stone arch
+out.append("_boug_cluster = icosphere(0.95, subdiv=1) | scale(1.3, 0.9, 0.8) | mat(\"bougainvillea\", color=(0.86,0.14,0.44), roughness=0.82)")
+out.append("pamelas_boug = inst(_boug_cluster, at=[(-18.6,22.2,3.6),(-15.4,23.0,3.8),(-12.2,22.4,3.5),(-13.2,20.8,3.1)], group=\"level_gf/pamelas\", name=\"boug\")")
+
+# --- PHOTO-VERIFIED TWO-STORY ROOM 39 FACADE: COBALT BLUE GF + 3 TURQUOISE SHEEP (Photos 9 & 10) ---
+out.append("room39_gf_base = box(3.4, 7.6, 0.85) | rot(0,0,12) | move(-6.0, 22.8, 0.65) | mat(\"mares_stone\", color=(0.72,0.60,0.47), roughness=0.92) | group(\"level_gf/room39\")")
+out.append("_r39_blue_col = box(0.55, 0.55, 2.75, z0=0) | add(box(0.68, 0.68, 0.20, at=(0,0,2.55))) | mat(\"cobalt_blue\", color=(0.18,0.42,0.78), roughness=0.68)")
+out.append("room39_blue_cols = inst(_r39_blue_col, at=[(-4.3,19.8,1.05),(-3.8,22.0,1.05),(-3.3,24.2,1.05),(-2.8,26.4,1.05)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/room39\", name=\"blue_col\")")
+# Three iconic turquoise-blue sheep lined up along the Room 39 GF railing ledge (Photo 10!)
+out.append("_blue_sheep = box(0.42, 0.82, 0.42, z0=0.28) | add(sphere(0.18, segs=8, rings=6, at=(0,0.46,0.58))) | mat(\"sheep_cyan\", color=(0.24,0.72,0.92), roughness=0.58)")
+out.append("room39_blue_sheep = inst(_blue_sheep, at=[(-4.15,20.8,1.08),(-3.78,22.5,1.08),(-3.40,24.3,1.08)], rot=[(0,0,102),(0,0,102),(0,0,102)], group=\"level_gf/room39\", name=\"blue_sheep\")")
+
+# --- PHOTO-VERIFIED YELLOW ENTRANCE PORTICO WITH TERRACOTTA STEPS & BOUGAINVILLEA (Photo 6) ---
+out.append("entrance_portico_floor = box(4.8, 3.6, 0.55) | rot(0,0,14) | move(-6.0, -47.2, 0.45) | mat(\"terracotta_paving\", color=(0.76,0.38,0.28), roughness=0.84) | group(\"level_gf/entrance\")")
+out.append("_ent_pillar = box(0.46, 0.46, 2.85, z0=0) | mat(\"finca_yellow\", color=(0.94,0.80,0.44), roughness=0.84)")
+out.append("entrance_pillars = inst(_ent_pillar, at=[(-8.0,-46.4,0.68),(-4.2,-47.3,0.68),(-7.2,-49.4,0.68),(-3.4,-50.3,0.68)], rot=[(0,0,14),(0,0,14),(0,0,14),(0,0,14)], group=\"level_gf/entrance\", name=\"ent_pillar\")")
+out.append("entrance_portico_roof = box(5.1, 3.9, 0.28) | rot(0,0,14) | move(-5.7, -48.3, 3.55) | mat(\"dark_sabina\", color=(0.30,0.21,0.14), roughness=0.84) | group(\"level_gf/entrance\")")
+out.append("entrance_boug = inst(_boug_cluster, at=[(-8.4,-46.2,3.6),(-3.6,-47.2,3.7)], group=\"level_gf/entrance\", name=\"ent_boug\")")
+
+# --- IVY-DRAPED RECEPTION FACADE (Photos 1 & 8) ---
+out.append("_ivy_mat = box(1.2, 0.35, 2.6, z0=0) | mat(\"ivy_green\", color=(0.20,0.46,0.18), roughness=0.86)")
+out.append("reception_ivy = inst(_ivy_mat, at=[(-21.2,11.6,0.8),(-18.2,12.2,0.8),(-14.6,13.0,1.2)], rot=[(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/reception\", name=\"ivy\")")
 
 # Freddies neon & mirror disco ball inside courtyard wing
 out.append("freddies_sign = text3d(\"FREDDIES\", height=0.50, depth=0.14) | rot(90,0,12) | move(-19.4, 22.35, 2.85) | mat(\"club_magenta\", color=(0.98,0.18,0.68), emissive=(0.95,0.12,0.58), roughness=0.25) | group(\"level_gf/freddies\")")
@@ -222,9 +259,16 @@ out.append("# --- 3. FIRST FLOOR (level_1f) — SUITES, SAIL SHADES & SOLAR CANO
 F10 = 3.55
 F11 = 6.75
 
-out.append(f"main_finca_1f = extrude2d({fmt_pts(poly_xy(511047005))}, {F10}, {F11}) | mat(\"stucco_white\", color=(0.955,0.94,0.905), roughness=0.86) | group(\"level_1f/main_finca\")")
-out.append(f"north_wing_1f = extrude2d({fmt_pts(poly_xy(321367722))}, {F10}, {F11}) | mat(\"stucco_yellow\", color=(0.93,0.86,0.64), roughness=0.86) | group(\"level_1f/room_20_yellow\")")
-out.append(f"east_wing_1f = extrude2d({fmt_pts(poly_xy(321367987))}, {F10}, {F11}) | mat(\"stucco_cream\", color=(0.93,0.88,0.80), roughness=0.86) | group(\"level_1f/east_wing\")")
+out.append(f"main_finca_1f = extrude2d({fmt_pts(poly_xy(511047005))}, {F10}, {F11}) | mat(\"finca_yellow\", color=(0.94,0.80,0.46), roughness=0.86) | group(\"level_1f/main_finca\")")
+out.append(f"north_wing_1f = extrude2d({fmt_pts(poly_xy(321367722))}, {F10}, {F11}) | mat(\"finca_yellow\", color=(0.93,0.81,0.49), roughness=0.86) | group(\"level_1f/room_20_yellow\")")
+out.append(f"east_wing_1f = extrude2d({fmt_pts(poly_xy(321367987))}, {F10}, {F11}) | mat(\"stucco_cream\", color=(0.93,0.87,0.77), roughness=0.86) | group(\"level_1f/east_wing\")")
+
+# Room 39 1F Yellow-Pillared Rooftop Terrace & Reed Pergola (Photo 8, 9, 10!)
+out.append("room39_1f_parapet = box(0.32, 7.8, 0.92) | rot(0,0,12) | move(-4.35, 22.8, 4.02) | mat(\"finca_yellow\", color=(0.94,0.80,0.44), roughness=0.85) | group(\"level_1f/room39\")")
+out.append("room39_1f_drip = box(0.62, 8.0, 0.16) | rot(0,0,12) | move(-4.25, 22.8, 3.55) | mat(\"terracotta_muted\", color=(0.76,0.38,0.26), roughness=0.84) | group(\"level_1f/room39\")")
+out.append("room39_1f_pergola = box(4.2, 8.2, 0.14) | rot(0,0,12) | move(-5.8, 22.8, 6.45) | mat(\"reed_thatch\", color=(0.62,0.46,0.29), roughness=0.92) | group(\"level_1f/room39\")")
+out.append("_r39_yel_post = box(0.28, 0.28, 2.85, z0=0) | mat(\"finca_yellow\", color=(0.94,0.80,0.44), roughness=0.85)")
+out.append("room39_1f_posts = inst(_r39_yel_post, at=[(-4.3,19.6,3.55),(-3.8,22.0,3.55),(-3.3,24.4,3.55),(-2.8,26.6,3.55)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_1f/room39\", name=\"yel_post\")")
 
 # NEW from 2024 PNOA orthophoto: Two billowing white courtyard shade sails over Pamela's/Plaza Mayor!
 out.append("courtyard_sail_w = box(8.6, 8.8, 0.12) | rot(4, -3, 12) | move(-16.0, 14.8, 4.15) | mat(\"sail_white\", color=(0.98,0.97,0.95), roughness=0.65) | group(\"level_1f/courtyard_sails\")")

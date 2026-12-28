@@ -277,11 +277,11 @@
       },
       {
         id: 'pamelas',
-        title: "Pamela's, Sails & Freddies",
-        kicker: 'way/511047005 · U-Shaped Courtyard',
-        body: 'Real flat-roofed whitewashed finca wrapping around Pamela’s pink courtyard wall, billowing white courtyard shade sails, Freddies neon signage, and the indoor mirror disco ball.',
+        title: "Pamela's, Sails & Room 39",
+        kicker: 'Photo-Matched · Yellow / Blue / Pink',
+        body: 'Sunlit yellow finca wrapping Pamela’s hot-pink courtyard: natural marès stone archway, dark-studded double doors, pink dining tables, hanging silver disco balls, bougainvillea, mosaic-stepped stair, plus Room 39’s cobalt-blue GF colonnade with 3 turquoise sheep below its yellow 1F reed-pergola terrace.',
         cam: toThree(-26, -4, 18),
-        target: toThree(-16, 20, 2.5),
+        target: toThree(-14, 21, 2.5),
         pin: toThree(-16.0, 17.0, 5.8),
         showPin: true
       },
@@ -615,12 +615,15 @@
         const h = window.innerHeight;
         for (const { lm, btn } of pinEls) {
           projVec.copy(lm.pin).project(camera);
-          const visible = projVec.z < 1 && projVec.x >= -1.05 && projVec.x <= 1.05 && projVec.y >= -1.05 && projVec.y <= 1.05;
+          const px = (projVec.x * 0.5 + 0.5) * w;
+          const py = (-projVec.y * 0.5 + 0.5) * h;
+          const inSafeZone = py > 86 && py < h - 78 && px > 48 && px < w - 48;
+          const visible = projVec.z < 1 && inSafeZone;
           btn.style.opacity = visible ? '1' : '0';
           btn.style.pointerEvents = visible ? 'auto' : 'none';
           if (visible) {
-            btn.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
-            btn.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+            btn.style.left = `${px}px`;
+            btn.style.top = `${py}px`;
           }
         }
       }
