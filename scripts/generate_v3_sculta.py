@@ -249,7 +249,8 @@ out.append("_cypress = cone(0.68, 0.08, 7.8, segs=10, z0=0.8) | add(cyl(0.16, 0.
 cyp_pts = [(-33, 30, 0.16), (-33, -2, 0.16), (34, 14, 0.16), (36, -6, 0.16), (26, -44, 0.16)]
 out.append(f"cypresses = inst(_cypress, at={cyp_pts}, group=\"landscape/flora\", name=\"cypress\")")
 
-out_path = "/home/antigravity/pikes-hotel-ibiza-3d/sculta/pikes_hotel_ibiza_v3.sculta"
+out_path = ROOT / "sculta" / "pikes_hotel_ibiza_v3.sculta"
+out_path.parent.mkdir(parents=True, exist_ok=True)
 with open(out_path, "w") as f:
     f.write("\n".join(out) + "\n")
 print("Generated", out_path, f"({len(out)} lines)")
