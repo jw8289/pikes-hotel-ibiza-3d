@@ -136,21 +136,56 @@ out.append(f"pool_coping = extrude2d({fmt_pts(pool_outer)}, 0.42, 0.68) | cut(ex
 out.append(f"pool_basin = extrude2d({fmt_pts(pool_pts)}, 0.22, 0.48) | mat(\"pool_tile\", color=(0.14,0.68,0.80), roughness=0.28) | group(\"level_gf/pool\")")
 out.append(f"pool_water = extrude2d({fmt_pts(pool_water_poly)}, 0.46, 0.62) | mat(\"pool_water\", color=(0.14,0.79,0.87), metallic=0.10, roughness=0.08, emissive=(0.02,0.12,0.16)) | group(\"level_gf/pool\")")
 
-# Giant Red Crocodile sculpture + pink flamingo float!
-out.append("red_crocodile = box(2.6, 0.68, 0.42, at=(0,0,0.21)) | add(box(1.0, 0.48, 0.34, at=(1.65,0,0.19))) | add(cone(0.28, 0.06, 1.65, segs=8) | rot(0,-90,0) | move(-1.25,0,0.16)) | rot(0,0,-28) | move(5.6, 12.6, 0.42) | mat(\"croc_red\", color=(0.86,0.14,0.16), roughness=0.36) | group(\"level_gf/pool_props\")")
+# --- PR #5 INTEGRATED POOL FRONTAGE, STEPPED BAY & SEPARATE DJ BOOTH ---
+# Adapted from origin/study/pool-relief (scripts/pool_study.py) into 1:1 OSM coords
+
+# 1. Separate Blue DJ Booth (west/SW edge of pool) with green turf roof & Giant Red Crocodile ON TOP!
+out.append("dj_booth_base = box(1.7, 3.5, 0.94) | rot(0,0,12) | move(-6.8, 12.2, 0.89) | mat(\"dj_blue\", color=(0.10,0.49,0.69), roughness=0.72) | group(\"level_gf/dj_booth\")")
+out.append("dj_booth_counter = box(0.38, 3.55, 0.12) | rot(0,0,12) | move(-6.05, 12.35, 1.42) | mat(\"stucco_white\", color=(0.98,0.96,0.90), roughness=0.68) | group(\"level_gf/dj_booth\")")
+out.append("_dj_pier = box(0.16, 0.16, 1.46, z0=0) | mat(\"dj_blue\", color=(0.10,0.49,0.69), roughness=0.70)")
+out.append("dj_booth_piers = inst(_dj_pier, at=[(-7.45,10.7,1.36),(-6.15,10.95,1.36),(-7.15,13.65,1.36),(-5.85,13.9,1.36)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/dj_booth\", name=\"dj_pier\")")
+out.append("dj_booth_roof = box(2.0, 3.8, 0.18) | rot(0,0,12) | move(-6.8, 12.2, 2.91) | mat(\"ochre_stucco\", color=(0.93,0.66,0.31), roughness=0.82) | group(\"level_gf/dj_booth\")")
+out.append("dj_booth_turf = box(1.84, 3.64, 0.06) | rot(0,0,12) | move(-6.8, 12.2, 3.03) | mat(\"turf_green\", color=(0.47,0.58,0.26), roughness=0.92) | group(\"level_gf/dj_booth\")")
+# Giant Red Crocodile perched on the turf roof of the DJ Booth (per PR #5!)
+out.append("red_crocodile = box(0.62, 2.35, 0.32, at=(0,0,0.16)) | add(box(0.46, 0.78, 0.26, at=(0,1.45,0.14))) | add(cone(0.24, 0.06, 1.15, segs=8) | rot(90,0,0) | move(0,-1.18,0.12)) | rot(0,0,12) | move(-6.8, 12.2, 3.06) | mat(\"croc_red\", color=(0.90,0.26,0.14), roughness=0.36) | group(\"level_gf/dj_booth\")")
+
+# 2. Iconic Pool Bar Frontage (east/NE of pool): masonry base, blue plinth, 3 orange life rings, blue piers & upper dining terrace!
+out.append("pool_bar_masonry = box(3.2, 4.4, 1.95) | rot(0,0,12) | move(6.8, 16.4, 1.40) | mat(\"bar_masonry\", color=(0.77,0.57,0.40), roughness=0.88) | group(\"level_gf/pool_bar\")")
+out.append("pool_bar_plinth = box(0.10, 4.42, 0.42) | rot(0,0,12) | move(5.20, 16.05, 0.63) | mat(\"pool_tile_deep\", color=(0.09,0.28,0.51), roughness=0.42) | group(\"level_gf/pool_bar\")")
+out.append("pool_bar_counter = box(0.52, 4.6, 0.14) | rot(0,0,12) | move(5.22, 16.05, 2.42) | mat(\"sabina_wood\", color=(0.26,0.18,0.16), roughness=0.62) | group(\"level_gf/pool_bar\")")
+out.append("_lifering = torus(0.28, 0.065, segs=16, rings=8) | rot(0,90,12) | mat(\"lifering_orange\", color=(1.0,0.34,0.15), roughness=0.45)")
+out.append("pool_bar_liferings = inst(_lifering, at=[(5.12,14.6,1.35),(5.42,16.1,1.35),(5.72,17.6,1.35)], group=\"level_gf/pool_bar\", name=\"lifering\")")
+out.append("_bar_blue_pier = box(0.32, 0.32, 1.82, z0=0) | add(box(0.42, 0.42, 0.16, at=(0,0,1.72))) | mat(\"dj_blue\", color=(0.10,0.49,0.69), roughness=0.70)")
+out.append("pool_bar_piers = inst(_bar_blue_pier, at=[(5.25,14.4,2.38),(5.62,16.2,2.38),(5.98,18.0,2.38),(8.10,14.9,2.38),(8.45,16.7,2.38),(8.82,18.5,2.38)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/pool_bar\", name=\"blue_pier\")")
+out.append("pool_bar_upper_terrace = box(3.5, 4.6, 0.18) | rot(0,0,12) | move(6.9, 16.5, 4.26) | mat(\"ochre_stucco\", color=(0.93,0.66,0.31), roughness=0.84) | group(\"level_gf/pool_bar\")")
+out.append("_bar_upper_rail = box(0.10, 4.5, 0.92, z0=0) | mat(\"sabina_wood\", color=(0.30,0.20,0.16), roughness=0.72)")
+out.append("pool_bar_rail = inst(_bar_upper_rail, at=[(5.20,16.1,4.35)], rot=[(0,0,12)], group=\"level_gf/pool_bar\", name=\"upper_rail\")")
+
+# 3. 10-step Exterior Staircase climbing beside the Pool Bar (6 sandstone + 4 terracotta)
+for _i in range(6):
+    _sy = 11.4 + _i * 0.34
+    _sh = 0.17 * (_i + 1)
+    out.append(f"bar_stair_s{_i} = box(1.4, 0.34, {_sh:.2f}) | rot(0,0,12) | move(7.4, {_sy:.2f}, {0.42 + _sh/2:.2f}) | mat(\"sandstone_terrace\", color=(0.89,0.74,0.54), roughness=0.85) | group(\"level_gf/pool_bar\")")
+for _i in range(6, 10):
+    _sy = 11.4 + _i * 0.34
+    _sh = 0.17 * (_i + 1)
+    out.append(f"bar_stair_t{_i} = box(1.4, 0.34, {_sh:.2f}) | rot(0,0,12) | move(7.4, {_sy:.2f}, {0.42 + _sh/2:.2f}) | mat(\"terracotta_muted\", color=(0.74,0.33,0.23), roughness=0.84) | group(\"level_gf/pool_bar\")")
+
+# 4. Curved terracotta open-air Club Tropicana Pool Shower screen
+out.append("_shw_panel = box(0.42, 0.12, 1.85, z0=0) | mat(\"shower_terracotta\", color=(0.74,0.46,0.35), roughness=0.82)")
+out.append("pool_shower_screen = inst(_shw_panel, at=[(8.55,12.3,0.42),(8.95,12.55,0.42),(9.25,12.9,0.42),(9.42,13.32,0.42)], rot=[(0,0,-28),(0,0,-52),(0,0,-74),(0,0,-96)], group=\"level_gf/pool_props\", name=\"shower\")")
+
+# 5. Pink flamingo float inside the real pool!
 out.append(f"flamingo_float = torus(0.50, 0.16, segs=18, rings=10, at=(0,0,0)) | add(cyl(0.09, 0.52, segs=10, at=(0.50,0,0.28))) | add(sphere(0.14, segs=10, rings=8, at=(0.53,0,0.56))) | move({pool_cx:.2f}, {pool_cy:.2f}, 0.66) | mat(\"flamingo_pink\", color=(0.98,0.36,0.62), roughness=0.35) | group(\"level_gf/pool_props\")")
 
-# Poolside Bar & Cabana
-out.append("pool_bar = box(2.4, 5.4, 1.04) | rot(0,0,12) | move(7.4, 16.5, 0.94) | mat(\"stucco_white\", color=(0.95,0.93,0.89), roughness=0.84) | group(\"level_gf/pool_bar\")")
-out.append("pool_bar_top = box(2.7, 5.7, 0.12) | rot(0,0,12) | move(7.4, 16.5, 1.52) | mat(\"sabina_wood\", color=(0.42,0.27,0.16), roughness=0.58) | group(\"level_gf/pool_bar\")")
-out.append("pool_bar_thatch = box(3.2, 6.2, 0.18) | rot(0,0,12) | move(7.4, 16.5, 3.35) | mat(\"thatch_roof\", color=(0.74,0.60,0.38), roughness=0.92) | group(\"level_gf/pool_bar\")")
-
-# Authentic deep-plum / charcoal parasols seen across the real pool & courtyard in PNOA 2024!
-out.append("_lounger = box(0.76, 1.98, 0.24, at=(0,0,0.16)) | add(box(0.72, 1.90, 0.08, at=(0,0,0.32))) | mat(\"lounge_white\", color=(0.96,0.95,0.92), roughness=0.78)")
-out.append("pool_loungers = inst(_lounger, at=[(1.2,8.4,0.42),(2.8,8.8,0.42),(4.4,9.2,0.42),(-3.5,6.8,0.42),(-1.9,7.2,0.42),(4.2,4.6,0.42),(5.8,5.0,0.42)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_gf/pool_props\", name=\"lounger\")")
+# 6. Oversized ROUND White Daybeds with Pink Cushions (per PR #5!) + deep-plum parasols
+out.append("_round_bed = cyl(0.82, 0.18, segs=20, z0=0) | add(cyl(1.00, 0.19, segs=20, z0=0.18)) | add(box(0.72, 0.40, 0.16, at=(0,0.22,0.45))) | mat(\"lounge_white\", color=(1.0,0.96,0.88), roughness=0.80)")
+out.append("pool_daybeds = inst(_round_bed, at=[(1.4,8.3,0.42),(4.0,8.9,0.42),(-2.6,7.0,0.42),(5.2,5.0,0.42)], group=\"level_gf/pool_props\", name=\"round_bed\")")
+out.append("_bed_cushion = box(0.74, 0.42, 0.18, z0=0) | mat(\"cushion_pink\", color=(0.94,0.47,0.59), roughness=0.82)")
+out.append("pool_cushions = inst(_bed_cushion, at=[(1.4,8.52,0.79),(4.0,9.12,0.79),(-2.6,7.22,0.79),(5.2,5.22,0.79)], group=\"level_gf/pool_props\", name=\"cushion\")")
 
 out.append("_parasol = cyl(0.04, 2.2, segs=8, z0=0) | add(cone(1.22, 0.05, 0.48, segs=12, z0=1.92)) | mat(\"parasol_plum\", color=(0.30,0.22,0.30), roughness=0.84)")
-out.append("pool_parasols = inst(_parasol, at=[(2.0,8.6,0.42),(5.2,9.4,0.42),(-2.7,7.0,0.42),(5.0,4.8,0.42),(-1.0,2.2,0.42),(8.2,1.2,0.22),(6.5,-2.5,0.22),(-6.8,3.2,0.42)], group=\"level_gf/pool_props\", name=\"parasol\")")
+out.append("pool_parasols = inst(_parasol, at=[(2.7,8.6,0.42),(-1.3,7.3,0.42),(5.0,3.5,0.42),(-1.0,2.2,0.42),(8.2,1.2,0.22),(6.5,-2.5,0.22),(-6.8,3.2,0.42)], group=\"level_gf/pool_props\", name=\"parasol\")")
 
 # Exact Hot Pink & Teal-Green Tennis Court (color-matched to PNOA 2024 orthophoto!)
 tc_outer = scale_poly(tc_pts, 1.26, 1.14, tc_angle_deg)
