@@ -287,7 +287,7 @@ def localize_heldout_fixed_map(
     """
     digest_before = compute_dir_digest(model_dir)
     rec = pc.Reconstruction(str(model_dir))
-    db = pc.Database(str(db_path))
+    db = pc.Database.open(str(db_path))
 
     # Build lookup: image_name -> (image_id, camera, keypoints, map of kp_idx -> point3D_id)
     train_images: dict[str, Any] = {}
