@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for GitHub issue #6 scan_pilot.py scaffold and verification_gates.py."""
+"""Unit tests for GitHub issue #6 scan_pilot.py scaffold and hardened verification_gates.py."""
 from __future__ import annotations
 
 import json
@@ -15,6 +15,47 @@ sys.path.insert(0, str(PIPELINE_DIR))
 
 import scan_pilot  # noqa: E402
 import verification_gates  # noqa: E402
+
+
+def _good_loc() -> dict:
+    frames = [
+        {"image": f"h{i}.png", "success": True, "unique_inliers": 45, "inlier_ratio": 0.62, "rmse_px": 1.2}
+        for i in range(7)
+    ]
+    frames.append({"image": "h7.png", "success": False, "unique_inliers": 4, "inlier_ratio": 0.08, "rmse_px": None})
+    return scan_pilot.summarize_localizations(
+        frames,
+        min_unique_inliers=30,
+        resolution="1920x1080",
+        map_digest_before="abc123",
+        map_digest_after="abc123",
+    )
+
+
+def _good_gcp() -> dict:
+    return {
+        "control_points": [
+            {"id": "A", "role": "train", "scan_local_xyz": [0, 0, 0], "model_xyz_m": [0, 0, 0]},
+            {"id": "B", "role": "train", "scan_local_xyz": [1, 0, 0], "model_xyz_m": [4, 0, 0]},
+            {"id": "C", "role": "train", "scan_local_xyz": [0, 1, 0], "model_xyz_m": [0, 3, 0]},
+        ],
+        "check_distances": [
+            {"id": "CHK1", "between": ["X1", "X2"], "measured_m": 5.0, "predicted_m": 5.02},
+            {"id": "CHK2", "between": ["X3", "X4"], "measured_m": 8.0, "predicted_m": 8.05},
+        ],
+    }
+
+
+def _good_binding() -> dict:
+    return {
+        "frames_digest": "f" * 64,
+        "masks_digest": None,
+        "train_split_digest": "t" * 64,
+        "heldout_split_digest": "h" * 64,
+        "selected_model_digest": "m" * 64,
+        "validator_digest": "v" * 64,
+        "random_seed": 42,
+    }
 
 
 class TestScanPilot(unittest.TestCase):
@@ -54,8 +95,8 @@ class TestScanPilot(unittest.TestCase):
             self.assertEqual(plan["ransac_pose_threshold_px"], 4.0)
             self.assertEqual(plan["training"], 5)
             self.assertEqual(plan["heldout"], 1)
+            self.assertIn("run_manifest", plan)
 
-            # Non-empty output directory must be rejected
             out_dir.mkdir()
             (out_dir / "existing.txt").write_text("x")
             proc2 = subprocess.run(
@@ -77,10 +118,10 @@ class TestScanPilot(unittest.TestCase):
 
     def test_summarize_localizations_preserves_failures(self) -> None:
         summary = scan_pilot.summarize_localizations([
-            {"image": "a.png", "success": True, "inlier_ratio": 0.62, "rmse_px": 1.1},
-            {"image": "b.png", "success": True, "inlier_ratio": 0.50, "rmse_px": 1.9},
-            {"image": "c.png", "success": False, "inlier_ratio": 0.05, "rmse_px": None},
-        ])
+            {"image": "a.png", "success": True, "unique_inliers": 35, "inlier_ratio": 0.62, "rmse_px": 1.1},
+            {"image": "b.png", "success": True, "unique_inliers": 40, "inlier_ratio": 0.50, "rmse_px": 1.9},
+            {"image": "c.png", "success": False, "unique_inliers": 3, "inlier_ratio": 0.05, "rmse_px": None},
+        ], min_unique_inliers=30)
         self.assertEqual(summary["heldout_total"], 3)
         self.assertEqual(summary["localized_count"], 2)
         self.assertEqual(summary["failed_count"], 1)
@@ -104,29 +145,27 @@ class TestVerificationGates(unittest.TestCase):
                 {"id": "B", "scan_local_xyz": [1, 0, 0], "model_xyz_m": [5, 0, 0]},
                 {"id": "C", "scan_local_xyz": [2, 0, 0], "model_xyz_m": [10, 0, 0]},
             ],
-            "check_distances": [{"id": "D1", "measured_m": 5.0}],
+            "check_distances": [
+                {"id": "D1", "measured_m": 5.0},
+                {"id": "D2", "measured_m": 7.0},
+            ],
         }
         res = verification_gates.evaluate_control_point_gate(payload)
         self.assertFalse(res["passed"])
-        self.assertFalse(res["non_collinear_ok"])
+        self.assertFalse(res["target_non_collinear_ok"])
 
-    def test_non_collinear_anchors_with_check_distance_pass(self) -> None:
-        payload = {
-            "control_points": [
-                {"id": "A", "scan_local_xyz": [0, 0, 0], "model_xyz_m": [0, 0, 0]},
-                {"id": "B", "scan_local_xyz": [1, 0, 0], "model_xyz_m": [4, 0, 0]},
-                {"id": "C", "scan_local_xyz": [0, 1, 0], "model_xyz_m": [0, 3, 0]},
-            ],
-            "check_distances": [{"id": "D1", "measured_m": 5.0}],
-        }
-        res = verification_gates.evaluate_control_point_gate(payload)
+    def test_non_collinear_anchors_with_independent_checks_pass(self) -> None:
+        res = verification_gates.evaluate_control_point_gate(_good_gcp())
         self.assertTrue(res["passed"])
-        self.assertTrue(res["non_collinear_ok"])
-        self.assertAlmostEqual(res["max_triangle_area_m2"], 6.0, places=4)
+        self.assertTrue(res["local_non_collinear_ok"])
+        self.assertTrue(res["target_non_collinear_ok"])
+        self.assertTrue(res["proper_rotation_ok"])
+        self.assertTrue(res["scale_ok"])
 
     def test_all_gates_block_without_controls_and_pass_when_satisfied(self) -> None:
         models = [{"model": "0", "registered": 44, "points": 4969, "mean_reprojection_error_px": 0.508}]
-        loc = {"heldout_total": 8, "localization_rate": 0.875, "median_rmse_px": 1.3, "failed_count": 1}
+        loc = _good_loc()
+        binding = _good_binding()
 
         blocked = verification_gates.evaluate_all_gates(
             models=models,
@@ -134,24 +173,20 @@ class TestVerificationGates(unittest.TestCase):
             gcp_payload=None,
             permission_cleared=True,
             novel_views_validated=False,
+            expected_manifest=binding,
+            report_binding=binding,
         )
         self.assertFalse(blocked["ready_for_splat_training"])
         self.assertIn("control_points", blocked["blocked_gates"])
 
-        gcp = {
-            "control_points": [
-                {"id": "A", "scan_local_xyz": [0, 0, 0], "model_xyz_m": [0, 0, 0]},
-                {"id": "B", "scan_local_xyz": [1, 0, 0], "model_xyz_m": [4, 0, 0]},
-                {"id": "C", "scan_local_xyz": [0, 1, 0], "model_xyz_m": [0, 3, 0]},
-            ],
-            "check_distances": [{"id": "D1", "measured_m": 4.0}],
-        }
         train_ready = verification_gates.evaluate_all_gates(
             models=models,
             localization_summary=loc,
-            gcp_payload=gcp,
+            gcp_payload=_good_gcp(),
             permission_cleared=True,
             novel_views_validated=False,
+            expected_manifest=binding,
+            report_binding=binding,
         )
         self.assertTrue(train_ready["ready_for_splat_training"])
         self.assertFalse(train_ready["ready_for_viewer_integration"])
@@ -159,9 +194,11 @@ class TestVerificationGates(unittest.TestCase):
         viewer_ready = verification_gates.evaluate_all_gates(
             models=models,
             localization_summary=loc,
-            gcp_payload=gcp,
+            gcp_payload=_good_gcp(),
             permission_cleared=True,
             novel_views_validated=True,
+            expected_manifest=binding,
+            report_binding=binding,
         )
         self.assertTrue(viewer_ready["ready_for_viewer_integration"])
         self.assertEqual(viewer_ready["blocked_gates"], [])
@@ -188,6 +225,7 @@ class TestVerificationGates(unittest.TestCase):
             self.assertFalse(verdict["ready_for_splat_training"])
             self.assertIn("control_points", verdict["blocked_gates"])
             self.assertIn("held_out_localization", verdict["blocked_gates"])
+            self.assertIn("manifest_binding", verdict["blocked_gates"])
 
 
 if __name__ == "__main__":
