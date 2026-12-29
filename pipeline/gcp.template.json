@@ -1,0 +1,63 @@
+{
+  "section_id": "entrance_stairs",
+  "description": "Template for measured ground control points (GCPs) mapping COLMAP scan-local coordinates to the Pikes Hotel Ibiza local tangent frame (meters, +X east, +Y north, +Z up). Replace placeholder nulls with real measured values — do NOT fabricate measurements.",
+  "coordinate_frame": "EPSG:25831 local tangent (origin 38.99100N, 1.32015E)",
+  "minimum_train_gcps": 4,
+  "minimum_held_out_gcps": 2,
+  "control_points": [
+    {
+      "id": "GCP_ENT_01",
+      "role": "train",
+      "feature": "SW entrance portico pillar base corner",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-8.0, -46.4, 0.68],
+      "measured_by": null,
+      "uncertainty_m": null
+    },
+    {
+      "id": "GCP_ENT_02",
+      "role": "train",
+      "feature": "SE entrance portico pillar base corner",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-4.2, -47.3, 0.68],
+      "measured_by": null,
+      "uncertainty_m": null
+    },
+    {
+      "id": "GCP_ENT_03",
+      "role": "train",
+      "feature": "NW entrance portico pillar base corner",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-7.2, -49.4, 0.68],
+      "measured_by": null,
+      "uncertainty_m": null
+    },
+    {
+      "id": "GCP_ENT_04",
+      "role": "train",
+      "feature": "NE entrance portico pillar base corner",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-3.4, -50.3, 0.68],
+      "measured_by": null,
+      "uncertainty_m": null
+    },
+    {
+      "id": "GCP_ENT_05",
+      "role": "held_out",
+      "feature": "Terracotta lower step center edge",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-6.0, -45.4, 0.22],
+      "measured_by": null,
+      "uncertainty_m": null
+    },
+    {
+      "id": "GCP_ENT_06",
+      "role": "held_out",
+      "feature": "Entrance portico fascia corner",
+      "scan_local_xyz": null,
+      "model_xyz_m": [-3.4, -50.3, 3.55],
+      "measured_by": null,
+      "uncertainty_m": null
+    }
+  ]
+}

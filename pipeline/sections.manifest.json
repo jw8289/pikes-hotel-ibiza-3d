@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "project": "Pikes Hotel Ibiza — V5 Photoreal Hybrid Digital Twin",
+  "architectural_baseline": {
+    "branch_ref": "main",
+    "model_path": "exports/pikes_hotel_ibiza.glb",
+    "sculta_source": "sculta/pikes_hotel_ibiza_v3.sculta",
+    "crs": "EPSG:25831 local tangent (origin 38.99100N, 1.32015E, +X east, +Y north, +Z up)",
+    "note": "Baseline preserved untouched on main; disconnected scans align onto this frame via measured control points only."
+  },
+  "privacy_policy": {
+    "allow_private_footage_publish": false,
+    "splat_training_requires_permission_clearance": true
+  },
+  "sections": [
+    {
+      "id": "entrance_stairs",
+      "label": "Entrance & Staircase",
+      "capture_status": "sparse_ready",
+      "permission_cleared": false,
+      "connected_to": [],
+      "missing_geometry_policy": "do_not_invent",
+      "capture_notes": "Continuous entrance/stair footage has already produced a real sparse reconstruction locally (kept outside git until permission clearance).",
+      "expected_overlap_anchors": ["entrance_portico_floor", "entrance_pillars", "south_gate_bldg"],
+      "held_out_frame_stride": 5,
+      "artifacts": {
+        "sparse_model_dir": "scans/private/entrance_stairs/sparse/0",
+        "aligned_cloud_json": null,
+        "splat_path": null
+      },
+      "alignment": {
+        "status": "awaiting_measured_gcps",
+        "gcp_file": "pipeline/gcp.template.json",
+        "sim3_matrix_4x4": null,
+        "train_rmse_m": null,
+        "held_out_rmse_m": null
+      }
+    },
+    {
+      "id": "pool_club_tropicana",
+      "label": "Club Tropicana Pool & Bar",
+      "capture_status": "awaiting_capture",
+      "permission_cleared": false,
+      "connected_to": [],
+      "missing_geometry_policy": "do_not_invent",
+      "capture_notes": "Needs separate overlapping capture pass covering pool perimeter, blue DJ booth, red crocodile, bar masonry, 10-step stair, and curved shower screen with >= 65% frame overlap.",
+      "expected_overlap_anchors": ["pool_coping", "dj_booth_base", "pool_bar_masonry", "bar_stair_s0"],
+      "held_out_frame_stride": 5,
+      "artifacts": {
+        "sparse_model_dir": null,
+        "aligned_cloud_json": null,
+        "splat_path": null
+      },
+      "alignment": {
+        "status": "not_captured",
+        "gcp_file": null,
+        "sim3_matrix_4x4": null,
+        "train_rmse_m": null,
+        "held_out_rmse_m": null
+      }
+    },
+    {
+      "id": "room_39",
+      "label": "Room 39 Restaurant & Terrace",
+      "capture_status": "awaiting_capture",
+      "permission_cleared": false,
+      "connected_to": [],
+      "missing_geometry_policy": "do_not_invent",
+      "capture_notes": "Needs separate overlapping capture pass covering cobalt-blue GF colonnade, 3 turquoise sheep ledge, upper yellow 1F terrace, and Pamela's courtyard transition.",
+      "expected_overlap_anchors": ["room39_gf_base", "room39_blue_cols", "pamelas_stone_arch"],
+      "held_out_frame_stride": 5,
+      "artifacts": {
+        "sparse_model_dir": null,
+        "aligned_cloud_json": null,
+        "splat_path": null
+      },
+      "alignment": {
+        "status": "not_captured",
+        "gcp_file": null,
+        "sim3_matrix_4x4": null,
+        "train_rmse_m": null,
+        "held_out_rmse_m": null
+      }
+    }
+  ]
+}

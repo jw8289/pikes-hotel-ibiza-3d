@@ -1,0 +1,24 @@
+# Privacy & security guards: NEVER commit private capture footage or raw scan binaries
+scans/raw/
+scans/private/
+scans/frames/
+scans/**/database.db
+scans/**/database.db-shm
+scans/**/database.db-wal
+scans/**/*.mp4
+scans/**/*.mov
+scans/**/*.mkv
+scans/**/*.avi
+scans/**/*.mts
+scans/**/*.ply
+scans/**/*.splat
+scans/**/*.spz
+scans/**/*.ksplat
+scans/**/images/
+*.mp4
+*.mov
+*.mkv
+*.avi
+__pycache__/
+*.pyc
+.DS_Store

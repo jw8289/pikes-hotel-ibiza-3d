@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pikes Ibiza — V5 Photoreal Hybrid Viewer (Dev Branch)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='18' fill='white'%3E5%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --glass: rgba(14, 16, 20, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8f5f0;
+      --muted: rgba(248, 245, 240, 0.72);
+      --pink: #ec4899;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #101216; color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+
+    .brand {
+      position: fixed; top: 14px; left: 14px; z-index: 20;
+      pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,0.65);
+    }
+    .brand h1 { font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 700; }
+    .brand p { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); margin-top: 2px; }
+
+    .controls {
+      position: fixed; top: 14px; right: 14px; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+      max-width: calc(100vw - 210px);
+    }
+    .pill-group {
+      display: inline-flex; gap: 2px; padding: 3px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 999px;
+    }
+    button.btn {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      font-size: 0.72rem; font-weight: 600; padding: 6px 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s;
+    }
+    button.btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    button.btn.active { background: var(--pink); color: #fff; }
+    button.btn.active-alt { background: var(--emerald); color: #052016; }
+
+    .section-panel {
+      position: fixed; left: 14px; bottom: 14px; z-index: 20;
+      width: min(315px, calc(100vw - 28px));
+      padding: 12px 14px; background: var(--glass);
+      backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 12px; font-size: 0.76rem; line-height: 1.4;
+    }
+    .section-panel h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 8px; margin-bottom: 5px; border-radius: 8px;
+      background: rgba(255,255,255,0.05); cursor: pointer; border: 1px solid transparent;
+    }
+    .sec-row:hover { border-color: rgba(255,255,255,0.22); }
+    .badge {
+      font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .badge-sparse { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .badge-wait { background: rgba(245,158,11,0.22); color: #fcd34d; }
+    .badge-clear { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .synth-banner {
+      margin-top: 6px; padding: 6px 8px; border-radius: 8px;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35);
+      color: #fde68a; font-size: 0.68rem;
+    }
+
+    /* Ground-level Mobile Touch Controls */
+    #touch-controls {
+      position: fixed; inset: auto 0 0 0; height: 170px; z-index: 30;
+      pointer-events: none; display: none;
+    }
+    #touch-controls.visible { display: block; }
+    #joystick-base {
+      position: absolute; left: 22px; bottom: 26px; width: 112px; height: 112px;
+      border-radius: 50%; background: rgba(255,255,255,0.10);
+      border: 1.5px solid rgba(255,255,255,0.32); pointer-events: auto;
+      touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute; left: 34px; top: 34px; width: 44px; height: 44px;
+      border-radius: 50%; background: rgba(236,72,153,0.85);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    #look-hint {
+      position: absolute; right: 20px; bottom: 32px; padding: 8px 12px;
+      border-radius: 999px; background: var(--glass); border: 1px solid var(--border);
+      font-size: 0.68rem; color: var(--muted); pointer-events: none;
+    }
+
+    #walk-hud {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 6px 12px; border-radius: 999px; background: var(--glass);
+      border: 1px solid var(--border); font-size: 0.72rem; display: none;
+    }
+    #walk-hud.visible { display: block; }
+
+    #file-input { display: none; }
+
+    @media (max-width: 720px) {
+      .controls { top: 56px; left: 14px; right: auto; max-width: calc(100vw - 28px); justify-content: flex-start; }
+      .section-panel { bottom: 150px; width: calc(100vw - 28px); }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="brand">
+    <h1>Pikes Hybrid V5</h1>
+    <p>Isolated Dev Branch · V4 Baseline Preserved</p>
+  </header>
+
+  <div class="controls">
+    <div class="pill-group" role="group" aria-label="Render Mode">
+      <button class="btn active" id="mode-arch" data-mode="arch">Arch</button>
+      <button class="btn" id="mode-cloud" data-mode="cloud">Point Cloud</button>
+      <button class="btn" id="mode-splat" data-mode="splat">Gaussian Splat</button>
+      <button class="btn" id="mode-hybrid" data-mode="hybrid">Hybrid</button>
+    </div>
+    <div class="pill-group" role="group" aria-label="Navigation">
+      <button class="btn" id="btn-walk">Walkthrough</button>
+      <button class="btn" id="btn-touch">Touch Pad</button>
+      <button class="btn" id="btn-load">Load Local Scan</button>
+    </div>
+  </div>
+
+  <div id="walk-hud">Ground-level Walkthrough (1.65 m eye) · WASD / Arrows to move · Drag to look</div>
+
+  <aside class="section-panel" id="section-panel">
+    <h2>
+      <span>Disconnected Scan Sections</span>
+      <button class="btn" id="toggle-panel" style="padding:2px 6px;">Hide</button>
+    </h2>
+    <div id="sections-list">Loading manifest…</div>
+    <div class="synth-banner" id="cloud-status">
+      Point-Cloud/Splat test layer uses <strong>SYNTHETIC calibration points</strong> (not private footage). Load your local cleared <code>.json/.ply/.splat</code> via <strong>Load Local Scan</strong> — stays 100% client-side.
+    </div>
+  </aside>
+
+  <div id="touch-controls">
+    <div id="joystick-base"><div id="joystick-knob"></div></div>
+    <div id="look-hint">Drag screen to look</div>
+  </div>
+
+  <input type="file" id="file-input" accept=".json,.ply,.splat" />
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const toThree = (sx, sy, sz) => new THREE.Vector3(sx, sz, -sy);
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#c8e1f6');
+    scene.fog = new THREE.FogExp2('#c8e1f6', 0.0022);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.2, 500);
+    camera.position.copy(toThree(56, -72, 48));
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    wrap.appendChild(renderer.domElement);
+
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.06;
+    orbit.maxPolarAngle = Math.PI / 2 - 0.02;
+    orbit.target.copy(toThree(0, 0, 2));
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight('#ffffff', '#947e65', 0.95));
+    const sun = new THREE.DirectionalLight('#fff5e0', 2.2);
+    sun.position.set(-55, 70, 45);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+
+    // Real 2024 PNOA orthophoto ground reference
+    const aerialTex = new THREE.TextureLoader().load('../web/assets/pikes_aerial_pnoa2024.jpg');
+    aerialTex.colorSpace = THREE.SRGBColorSpace;
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(136, 152).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ map: aerialTex, roughness: 0.96 })
+    );
+    ground.position.y = 0.175;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Layer groups
+    const archGroup = new THREE.Group();
+    const cloudGroup = new THREE.Group();
+    const splatGroup = new THREE.Group();
+    const coverageGroup = new THREE.Group();
+    scene.add(archGroup, cloudGroup, splatGroup, coverageGroup);
+
+    // Load preserved architectural baseline from main exports/
+    new GLTFLoader().load(
+      '../exports/pikes_hotel_ibiza.glb',
+      (gltf) => {
+        gltf.scene.traverse((o) => {
+          if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+        });
+        archGroup.add(gltf.scene);
+      },
+      undefined,
+      (e) => console.warn('Baseline GLB load issue:', e)
+    );
+
+    // Explicit missing-coverage wireframe boxes (do NOT invent unscanned geometry!)
+    function addCoverageMarker(cx, cy, w, d, h, color) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 })
+      );
+      edges.position.copy(toThree(cx, cy, h / 2 + 0.3));
+      coverageGroup.add(edges);
+    }
+    addCoverageMarker(2.0, 14.0, 18, 16, 4.5, 0xf59e0b);   // Pool — awaiting capture pass
+    addCoverageMarker(-5.0, 22.8, 9, 10, 6.2, 0xf59e0b);   // Room 39 — awaiting capture pass
+
+    // Build point-cloud & soft Gaussian-splat layers from [x,y,z,r,g,b] array
+    function makeGaussianSprite() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+      g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+      g.addColorStop(0.45, 'rgba(255,255,255,0.65)');
+      g.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const splatSprite = makeGaussianSprite();
+
+    function populateCloudAndSplat(pts, isSynthetic = true) {
+      cloudGroup.clear();
+      splatGroup.clear();
+      const n = pts.length;
+      const pos = new Float32Array(n * 3);
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const [x, y, z, r, g, b] = pts[i];
+        const v = toThree(x, y, z);
+        pos[i*3] = v.x; pos[i*3+1] = v.y; pos[i*3+2] = v.z;
+        col[i*3] = r / 255; col[i*3+1] = g / 255; col[i*3+2] = b / 255;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      const pcMat = new THREE.PointsMaterial({ size: 0.22, vertexColors: true, sizeAttenuation: true });
+      cloudGroup.add(new THREE.Points(geo, pcMat));
+
+      const spMat = new THREE.PointsMaterial({
+        size: 0.95, map: splatSprite, vertexColors: true,
+        transparent: true, opacity: 0.86, depthWrite: false, sizeAttenuation: true
+      });
+      splatGroup.add(new THREE.Points(geo, spMat));
+
+      const statusEl = document.getElementById('cloud-status');
+      statusEl.innerHTML = isSynthetic
+        ? `Loaded <strong>${n} SYNTHETIC test points</strong> around Entrance Portico (not real Pikes footage).`
+        : `Loaded <strong>${n} local scan points</strong> client-side (never uploaded).`;
+    }
+
+    // Load clearly-labeled synthetic test cloud for immediate verification
+    fetch('./data/test_synthetic_cloud.json')
+      .then((r) => r.json())
+      .then((d) => populateCloudAndSplat(d.points_xyzrgb, true))
+      .catch(() => {});
+
+    // Render mode switcher
+    let currentMode = 'arch';
+    function setMode(mode) {
+      currentMode = mode;
+      archGroup.visible = mode === 'arch' || mode === 'hybrid';
+      cloudGroup.visible = mode === 'cloud';
+      splatGroup.visible = mode === 'splat' || mode === 'hybrid';
+      coverageGroup.visible = mode !== 'arch';
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+    }
+    setMode('arch');
+    document.querySelectorAll('[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => setMode(b.dataset.mode));
+    });
+
+    // Local private scan loader (100% client-side, never uploads!)
+    const fileInput = document.getElementById('file-input');
+    document.getElementById('btn-load').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      if (file.name.endsWith('.json')) {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.points_xyzrgb)) {
+          populateCloudAndSplat(data.points_xyzrgb, false);
+          setMode('hybrid');
+        }
+      } else if (file.name.endsWith('.ply')) {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/);
+        let inHeader = true;
+        const pts = [];
+        for (const l of lines) {
+          if (inHeader) { if (l.trim() === 'end_header') inHeader = false; continue; }
+          const t = l.trim().split(/\s+/);
+          if (t.length >= 6) pts.push([+t[0], +t[1], +t[2], +t[3], +t[4], +t[5]]);
+        }
+        if (pts.length) { populateCloudAndSplat(pts, false); setMode('hybrid'); }
+      } else {
+        document.getElementById('cloud-status').textContent =
+          `Loaded ${file.name} (${Math.round(file.size/1024)} KB). Binary .splat parsing requires converted JSON/ASCII PLY in this lightweight build.`;
+      }
+    });
+
+    // Load disconnected section manifest
+    const SECTION_VIEWS = {
+      entrance_stairs: { cam: toThree(-13, -62, 6), tgt: toThree(-5.8, -48.0, 2.0) },
+      pool_club_tropicana: { cam: toThree(14, -4, 15), tgt: toThree(0.5, 13.5, 1.0) },
+      room_39: { cam: toThree(8, 12, 10), tgt: toThree(-4.2, 22.8, 3.0) }
+    };
+    fetch('../pipeline/sections.manifest.json')
+      .then((r) => r.json())
+      .then((m) => {
+        const list = document.getElementById('sections-list');
+        list.innerHTML = '';
+        for (const s of m.sections) {
+          const row = document.createElement('div');
+          row.className = 'sec-row';
+          const statusCls = s.capture_status === 'sparse_ready' ? 'badge-sparse' : 'badge-wait';
+          const permTxt = s.permission_cleared ? 'Cleared' : 'Pending';
+          row.innerHTML = `
+            <div>
+              <strong>${s.label}</strong>
+              <div style="font-size:0.65rem;color:var(--muted);">Permission: ${permTxt} · Align: ${s.alignment.status}</div>
+            </div>
+            <span class="badge ${statusCls}">${s.capture_status.replace('_',' ')}</span>
+          `;
+          row.addEventListener('click', () => {
+            const v = SECTION_VIEWS[s.id];
+            if (v) { camera.position.copy(v.cam); orbit.target.copy(v.tgt); }
+          });
+          list.appendChild(row);
+        }
+      });
+
+    // Panel collapse
+    const panel = document.getElementById('section-panel');
+    document.getElementById('toggle-panel').addEventListener('click', (e) => {
+      const hidden = panel.dataset.collapsed === '1';
+      panel.dataset.collapsed = hidden ? '0' : '1';
+      document.getElementById('sections-list').style.display = hidden ? 'block' : 'none';
+      document.getElementById('cloud-status').style.display = hidden ? 'block' : 'none';
+      e.target.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    // Walkthrough mode (WASD + look drag at 1.65 m eye height)
+    let walkMode = false;
+    let yaw = 0, pitch = 0;
+    const keys = {};
+    let joyX = 0, joyY = 0;
+
+    function enterWalkthrough(on) {
+      walkMode = on;
+      orbit.enabled = !on;
+      document.getElementById('btn-walk').classList.toggle('active-alt', on);
+      document.getElementById('walk-hud').classList.toggle('visible', on);
+      if (on) {
+        camera.position.copy(toThree(-6.0, -58.0, 1.82)); // eye height at Entrance Portico
+        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        yaw = Math.atan2(dir.x, dir.z);
+        pitch = 0;
+      }
+    }
+    document.getElementById('btn-walk').addEventListener('click', () => enterWalkthrough(!walkMode));
+
+    const touchControls = document.getElementById('touch-controls');
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (isTouchDevice) { touchControls.classList.add('visible'); document.getElementById('btn-touch').classList.add('active-alt'); }
+    document.getElementById('btn-touch').addEventListener('click', (e) => {
+      const vis = touchControls.classList.toggle('visible');
+      e.target.classList.toggle('active-alt', vis);
+    });
+
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Drag-to-look in walkthrough mode
+    let looking = false, lastX = 0, lastY = 0;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (!walkMode) return;
+      looking = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!walkMode || !looking) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw -= dx * 0.004;
+      pitch = Math.max(-0.9, Math.min(0.9, pitch - dy * 0.004));
+    });
+    window.addEventListener('pointerup', () => { looking = false; });
+
+    // Virtual joystick for mobile walkthrough
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyActive = false;
+    function updateJoy(cx, cy) {
+      const r = joyBase.getBoundingClientRect();
+      const dx = cx - (r.left + r.width/2), dy = cy - (r.top + r.height/2);
+      const maxR = 36;
+      const dist = Math.hypot(dx, dy);
+      const clamped = dist > maxR ? maxR / dist : 1;
+      joyX = (dx * clamped) / maxR;
+      joyY = (dy * clamped) / maxR;
+      joyKnob.style.transform = `translate(${dx * clamped}px, ${dy * clamped}px)`;
+    }
+    joyBase.addEventListener('pointerdown', (e) => { joyActive = true; e.stopPropagation(); updateJoy(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', (e) => { if (joyActive) updateJoy(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => {
+      joyActive = false; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0,0)';
+    });
+
+    const clock = new THREE.Clock();
+    const fwd = new THREE.Vector3(), right = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (walkMode) {
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+        let moveZ = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joyY;
+        let moveX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joyX;
+        const speed = 7.5 * dt;
+        fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
+        right.set(Math.cos(yaw), 0, -Math.sin(yaw)).normalize();
+        camera.position.addScaledVector(fwd, moveZ * speed);
+        camera.position.addScaledVector(right, moveX * speed);
+        camera.position.y = 1.82; // steady eye height above ground
+      } else {
+        orbit.update();
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    animate();
+  </script>
+</body>
+</html>
