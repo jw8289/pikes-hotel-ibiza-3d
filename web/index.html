@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pikes Hotel Ibiza v3 — Photo-Verified 3D Digital Twin (Sculta)</title>
+  <title>Pikes Hotel Ibiza v5 — Photoreal 3D Digital Twin (Sculta)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ec4899'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='18' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Photo-verified 1:1 3D Digital Twin of Pikes Hotel Ibiza combining Sculta v0.5.1 geometry, OpenStreetMap footprints, and the official 2024 PNOA 25cm aerial orthophoto." />
+  <meta name="description" content="Photoreal 1:1 3D Digital Twin of Pikes Hotel Ibiza combining Sculta v0.5.1 geometry, OpenStreetMap footprints, 2024 PNOA 25cm aerial orthophoto, procedural PBR materials, and IBL lighting." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
       --bg-glass: rgba(16, 14, 18, 0.74);
       --border-subtle: rgba(255, 255, 255, 0.14);
       --text-main: #faf5ef;
-      --text-muted: rgba(250, 245, 239, 0.72);
+      --text-muted: rgba(250, 245, 239, 0.74);
       --pink: #e05288;
       --pink-bright: #ff4590;
       --teal: #49a47e;
@@ -33,7 +33,7 @@
 
     .brand {
       position: fixed; top: 20px; left: 22px; z-index: 20;
-      pointer-events: none; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+      pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
     }
     .brand h1 {
       font-family: 'Playfair Display', Georgia, serif;
@@ -42,7 +42,7 @@
     }
     .brand p {
       font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase;
-      color: rgba(255, 250, 244, 0.90); margin-top: 4px;
+      color: rgba(255, 250, 244, 0.92); margin-top: 4px;
     }
     .brand .accent { color: var(--pink-bright); font-weight: 700; }
 
@@ -58,7 +58,7 @@
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
     }
 
     .chip-btn {
@@ -165,7 +165,7 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <p>Loading Pikes Hotel Ibiza v3 Digital Twin…</p>
+    <p>Loading Pikes Hotel Ibiza v5 Photoreal Twin…</p>
   </div>
 
   <div id="canvas-wrap"></div>
@@ -173,7 +173,7 @@
 
   <header class="brand">
     <h1>Pikes Hotel Ibiza</h1>
-    <p>v3 Digital Twin · <span class="accent">PNOA 2024 Aerial + OSM</span> · Sculta</p>
+    <p>v5 Photoreal · <span class="accent">PNOA 2024 + OSM + PBR</span> · Sculta</p>
   </header>
 
   <div class="top-controls">
@@ -199,14 +199,13 @@
   <aside class="info-card" id="info-card">
     <div class="info-card-header">
       <div>
-        <div class="info-card-kicker" id="info-kicker">PNOA 2024 (25 cm/px) · EPSG:25831</div>
-        <h2 id="info-title">Pikes Hotel Ibiza — Digital Twin</h2>
+        <div class="info-card-kicker" id="info-kicker">v5 Photoreal · PNOA 2024 + PBR</div>
+        <h2 id="info-title">Pikes Hotel Ibiza</h2>
       </div>
       <button class="close-btn" id="info-close" aria-label="Close card">&times;</button>
     </div>
     <p id="info-body">
-      Aligned 1:1 with Spain's official 2024 aerial orthophoto (<code>PNOA_2024_BAL_22_25cm</code>) and OpenStreetMap footprints.
-      Toggle <b>Satellite</b> to inspect the real photo beneath the 3D Sculta buildings, or slice floors with <b>GF / 1F / 2F/Roof</b>.
+      1:1 GPS-surveyed digital twin with procedural PBR lime-stucco, marès stone masonry, terracotta tiles, animated mosaic pool ripples, gradient Balearic sky dome, IBL reflections, and live 2024 aerial orthophoto.
     </p>
   </aside>
 
@@ -214,34 +213,34 @@
     <a class="dl-link" href="../exports/pikes_hotel_ibiza.glb" download>Download GLB</a>
     <a class="dl-link" href="../exports/pikes_hotel_ibiza.stl" download>Download STL</a>
     <a class="dl-link" href="../exports/pikes_hotel_ibiza.usdz" download>Download USDZ</a>
-    <a class="dl-link" href="../sculta/pikes_hotel_ibiza_v3.sculta" download>View v3 .sculta</a>
+    <a class="dl-link" href="../sculta/pikes_hotel_ibiza_v3.sculta" download>View .sculta Source</a>
   </div>
 
   <nav class="camera-dock glass-bar" aria-label="Camera presets">
     <button class="chip-btn active" data-view="overview">Overview</button>
     <button class="chip-btn" data-view="pool">Club Tropicana Pool</button>
+    <button class="chip-btn" data-view="pamelas">Pamela's &amp; Sails</button>
+    <button class="chip-btn" data-view="room39">Room 39</button>
     <button class="chip-btn" data-view="tennis">Pink &amp; Teal Court</button>
     <button class="chip-btn" data-view="dome">Event Dome</button>
-    <button class="chip-btn" data-view="pamelas">Pamela's &amp; Sails</button>
-    <button class="chip-btn" data-view="rooftop">North Wing &amp; R20</button>
-    <button class="chip-btn" data-view="gardens">SW Garden Suites</button>
+    <button class="chip-btn" data-view="entrance">Entrance</button>
   </nav>
 
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-    // Sculta Z-up (sx, sy, sz) -> Three.js Y-up (sx, sz, -sy)
     const toThree = (sx, sy, sz) => new THREE.Vector3(sx, sz, -sy);
 
     const LANDMARKS = [
       {
         id: 'overview',
-        title: 'Pikes Hotel Ibiza — Digital Twin',
-        kicker: 'PNOA 2024 (25 cm/px) · EPSG:25831',
-        body: 'Aligned 1:1 with the real 2024 Balearic aerial orthophoto and OpenStreetMap footprints. Features flat whitewashed Ibizan roofs, courtyard sail shades, solar canopy, event dome, teal/pink court, and fixed SW chimney (+2.45 m inside roof).',
-        cam: toThree(62, -74, 58),
+        title: 'Pikes Hotel Ibiza',
+        kicker: 'v5 Photoreal · PNOA 2024 + PBR',
+        body: 'Aligned 1:1 with Spain’s 2024 PNOA 25cm orthophoto and OpenStreetMap footprints. Enhanced with procedural PBR lime-stucco, marès stone masonry, terracotta tile paving, animated pool water, sky dome shader, and RoomEnvironment IBL reflections.',
+        cam: toThree(62, -74, 56),
         target: toThree(6, 4, 2.0),
         showPin: false
       },
@@ -249,17 +248,37 @@
         id: 'pool',
         title: 'Club Tropicana Pool',
         kicker: 'way/321367721 + PR #5 Pool Study',
-        body: 'Turquoise swimming pool framed by the separate blue DJ booth (with green turf roof & red crocodile on top), masonry pool bar frontage with 3 orange life rings & blue piers, 10-step staircase, curved terracotta open-air shower, round white daybeds with pink cushions, flamingo float, and deep-plum parasols.',
+        body: 'Animated shimmering turquoise mosaic pool framed by the separate blue DJ booth (turf roof + giant red crocodile), masonry pool bar frontage with 3 orange life rings & blue piers, 10-step stair, curved terracotta shower, round white daybeds, and deep-plum parasols.',
         cam: toThree(14, -4, 15),
         target: toThree(0.5, 13.5, 1.0),
-        pin: toThree(-0.5, 13.5, 3.0),
+        pin: toThree(-0.5, 13.5, 3.2),
+        showPin: true
+      },
+      {
+        id: 'pamelas',
+        title: "Pamela's & Sails",
+        kicker: 'Photo-Matched · Courtyard Heart',
+        body: 'Sunlit yellow finca wrapping Pamela’s hot-pink courtyard: natural marès stone archway, dark-studded double doors, pink dining tables, 5 hanging silver mirror disco balls, festoon string lights, magenta bougainvillea, and terracotta-tread staircase.',
+        cam: toThree(-26, -2, 16),
+        target: toThree(-16, 20, 2.4),
+        pin: toThree(-16.0, 17.0, 5.8),
+        showPin: true
+      },
+      {
+        id: 'room39',
+        title: 'Room 39 Restaurant',
+        kicker: 'Photo-Matched · Blue GF / Yellow 1F',
+        body: 'Two-story signature facade: vibrant cobalt-blue ground-floor columns with the 3 turquoise-blue sheep lined along the railing ledge, topped by the warm yellow 1F terrace with terracotta drip edge and woven reed pergola.',
+        cam: toThree(8, 12, 11),
+        target: toThree(-4.2, 22.8, 3.2),
+        pin: toThree(-3.8, 22.8, 7.6),
         showPin: true
       },
       {
         id: 'tennis',
         title: 'Hot Pink & Teal Court',
-        kicker: 'way/321367720 · PNOA Color-Matched',
-        body: 'The real sun-washed hot-pink inner playing court inside its emerald/teal-green surround, positioned on its exact ~13° N–S axis directly west of the event dome.',
+        kicker: 'way/321367720 · Matte Acrylic Grit',
+        body: 'The iconic sun-washed hot-pink inner playing court inside its emerald/teal-green surround on its exact ~13° N–S axis, textured with procedural matte acrylic grit.',
         cam: toThree(42, -26, 17),
         target: toThree(24, -2, 0.8),
         pin: toThree(24.1, -2.0, 2.8),
@@ -269,50 +288,29 @@
         id: 'dome',
         title: 'White Event Dome & Pavilion',
         kicker: 'Verified from PNOA 2024 Photo',
-        body: 'Added directly from the 2024 aerial orthophoto (not mapped in OpenStreetMap): the circular white geodesic dome sitting on a crisp square pad east of the tennis court, plus the dark-green pavilion just north.',
+        body: 'Circular white geodesic event dome sitting on its crisp square pad east of the tennis court, paired with the dark-green pavilion just north.',
         cam: toThree(64, -22, 16),
         target: toThree(42, -2, 1.8),
         pin: toThree(44.2, -5.8, 4.8),
         showPin: true
       },
       {
-        id: 'pamelas',
-        title: "Pamela's, Sails & Room 39",
-        kicker: 'Photo-Matched · Yellow / Blue / Pink',
-        body: 'Sunlit yellow finca wrapping Pamela’s hot-pink courtyard: natural marès stone archway, dark-studded double doors, pink dining tables, hanging silver disco balls, bougainvillea, mosaic-stepped stair, plus Room 39’s cobalt-blue GF colonnade with 3 turquoise sheep below its yellow 1F reed-pergola terrace.',
-        cam: toThree(-26, -4, 18),
-        target: toThree(-14, 21, 2.5),
-        pin: toThree(-16.0, 17.0, 5.8),
-        showPin: true
-      },
-      {
-        id: 'rooftop',
-        title: 'North Wing & Green Deck',
-        kicker: 'way/321367722 · Room 20 Yellow Wing',
-        body: 'Yellow-accented upper suite level topped with the sage-green garden roof terrace seen in the 2024 aerial photo, plus whitewashed chimneys and rooftop sheep.',
-        cam: toThree(22, 48, 24),
-        target: toThree(2, 32, 6.2),
-        pin: toThree(3.5, 33.0, 9.5),
-        showPin: true
-      },
-      {
-        id: 'gardens',
-        title: 'SW Garden Suites',
-        kicker: 'way/511047003 · Fixed Chimney (+2.45m)',
-        body: 'Pure whitewashed flat stepped Ibizan roofs verified against the 2024 orthophoto — with the chimney bug from PR #1 resolved squarely inside the roof outline.',
-        cam: toThree(-48, -40, 20),
-        target: toThree(-23, -22, 1.8),
-        pin: toThree(-28.8, -16.0, 6.2),
+        id: 'entrance',
+        title: 'Entrance Portico',
+        kicker: 'Photo-Matched · Camí de sa Vorera',
+        body: 'Yellow-pillared arrival portico over terracotta steps, draped in vibrant magenta bougainvillea with glowing pink PIKES neon signage beside the 30-space parking lot.',
+        cam: toThree(-14, -64, 9),
+        target: toThree(-5.8, -48.0, 2.2),
+        pin: toThree(-5.8, -48.0, 5.2),
         showPin: true
       }
     ];
 
     const wrap = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#c8e1f6');
-    scene.fog = new THREE.FogExp2('#c8e1f6', 0.0024);
+    scene.fog = new THREE.FogExp2('#c8e1f6', 0.0020);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 560);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 620);
     camera.position.copy(LANDMARKS[0].cam);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -321,51 +319,173 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.05;
     wrap.appendChild(renderer.domElement);
+
+    // Real Image-Based Lighting (IBL) for disco balls, pool water, metals & glass
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.52;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2 - 0.03;
-    controls.minDistance = 12;
+    controls.maxPolarAngle = Math.PI / 2 - 0.025;
+    controls.minDistance = 10;
     controls.maxDistance = 240;
     controls.target.copy(LANDMARKS[0].target);
 
-    const hemiLight = new THREE.HemisphereLight('#fffdf8', '#9b8772', 0.96);
+    // Gradient Balearic Sky Dome Shader
+    const skyGeo = new THREE.SphereGeometry(360, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        topColor: { value: new THREE.Color('#2c7be5') },
+        midColor: { value: new THREE.Color('#8ec5f0') },
+        horizonColor: { value: new THREE.Color('#e8f2fa') }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 midColor;
+        uniform vec3 horizonColor;
+        varying vec3 vWorldPos;
+        void main() {
+          float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
+          vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.24, h));
+          col = mix(col, topColor, smoothstep(0.24, 0.85, h));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    const hemiLight = new THREE.HemisphereLight('#fffdf8', '#a0876b', 0.92);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight('#fff6e5', 2.35);
+    const sunLight = new THREE.DirectionalLight('#fff5e0', 2.45);
     sunLight.position.set(-58, 76, 48);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 10;
     sunLight.shadow.camera.far = 280;
-    const d = 84;
+    const d = 86;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.03;
     scene.add(sunLight);
 
-    // Subtle procedural lime-stucco texture generator (zero network cost)
-    function makeStuccoBump() {
+    // --- Procedural PBR Canvas Texture Factory (zero external assets!) ---
+    function makeTex(size, drawFn, repeatX = 3, repeatY = 3, isSRGB = false) {
       const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      c.width = c.height = size;
       const ctx = c.getContext('2d');
-      const img = ctx.createImageData(128, 128);
-      for (let i = 0; i < img.data.length; i += 4) {
-        const v = 122 + Math.floor(Math.random() * 24);
-        img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
+      drawFn(ctx, size);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4, 4);
+      tex.repeat.set(repeatX, repeatY);
+      if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       return tex;
     }
-    const stuccoBump = makeStuccoBump();
+
+    const stuccoBump = makeTex(256, (ctx, s) => {
+      const img = ctx.createImageData(s, s);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 112 + Math.floor(Math.random() * 38);
+        img.data[i] = img.data[i+1] = img.data[i+2] = n;
+        img.data[i+3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      ctx.strokeStyle = 'rgba(180,180,180,0.18)';
+      ctx.lineWidth = 10;
+      for (let k = 0; k < 28; k++) {
+        ctx.beginPath();
+        const x = Math.random() * s, y = Math.random() * s;
+        ctx.arc(x, y, 16 + Math.random() * 24, 0, 1.4);
+        ctx.stroke();
+      }
+    }, 3, 3);
+
+    const stoneBump = makeTex(256, (ctx, s) => {
+      ctx.fillStyle = '#3a3a3a';
+      ctx.fillRect(0, 0, s, s);
+      for (let row = 0; row < 8; row++) {
+        const y = row * 32;
+        const offset = (row % 2) * 24;
+        for (let col = -1; col < 6; col++) {
+          const w = 44 + ((row * 7 + col * 13) & 15);
+          const x = col * 52 + offset;
+          const v = 155 + ((row * 19 + col * 29) & 55);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(x + 2, y + 2, w - 4, 28);
+        }
+      }
+    }, 3, 2);
+
+    const tileBump = makeTex(256, (ctx, s) => {
+      ctx.fillStyle = '#484848';
+      ctx.fillRect(0, 0, s, s);
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const v = 175 + Math.floor(Math.random() * 45);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          const step = s / 6;
+          ctx.fillRect(c * step + 2, r * step + 2, step - 4, step - 4);
+        }
+      }
+    }, 4, 4);
+
+    const woodBump = makeTex(256, (ctx, s) => {
+      ctx.fillStyle = '#909090';
+      ctx.fillRect(0, 0, s, s);
+      for (let y = 0; y < s; y += 3) {
+        const v = 100 + Math.floor(Math.random() * 65);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(0, y, s, 2);
+      }
+    }, 2, 4);
+
+    const gritBump = makeTex(256, (ctx, s) => {
+      const img = ctx.createImageData(s, s);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 96 + Math.floor(Math.random() * 64);
+        img.data[i] = img.data[i+1] = img.data[i+2] = n;
+        img.data[i+3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }, 8, 8);
+
+    const waterTex = makeTex(256, (ctx, s) => {
+      ctx.fillStyle = '#18b8cf';
+      ctx.fillRect(0, 0, s, s);
+      // Mosaic pool tiles
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= s; i += 16) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
+      }
+      // Subtle bright caustics
+      for (let k = 0; k < 22; k++) {
+        ctx.strokeStyle = 'rgba(180,250,255,0.34)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(Math.random() * s, Math.random() * s, 10 + Math.random() * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }, 3, 3, true);
 
     // Real 2024 PNOA 25cm Aerial Orthophoto Ground Plane (136 x 152 m exact match!)
     const texLoader = new THREE.TextureLoader();
@@ -383,19 +503,22 @@
       polygonOffsetFactor: -1
     });
     const aerialMesh = new THREE.Mesh(aerialGeo, aerialMat);
-    aerialMesh.position.y = 0.175; // sits cleanly over campo_base & estate_ground
+    aerialMesh.position.y = 0.175;
     aerialMesh.receiveShadow = true;
-    aerialMesh.name = 'pnoa_aerial_overlay';
     scene.add(aerialMesh);
 
-    // Night / club point lights
+    // Accent lights (warm courtyard festoons, pool glow, Freddies disco, dome, entrance)
     const poolGlow = new THREE.PointLight('#14e6fa', 0, 26, 1.4);
     poolGlow.position.copy(toThree(-0.5, 13.5, 2.0));
     scene.add(poolGlow);
 
     const freddiesGlow = new THREE.PointLight('#ff2e9b', 0, 28, 1.4);
-    freddiesGlow.position.copy(toThree(-16.0, 24.5, 4.4));
+    freddiesGlow.position.copy(toThree(-16.0, 22.0, 4.4));
     scene.add(freddiesGlow);
+
+    const festoonGlowLight = new THREE.PointLight('#ffbd61', 12, 22, 1.6);
+    festoonGlowLight.position.copy(toThree(-16.0, 17.5, 3.8));
+    scene.add(festoonGlowLight);
 
     const domeGlow = new THREE.PointLight('#f8c4ff', 0, 24, 1.5);
     domeGlow.position.copy(toThree(44.2, -5.8, 4.6));
@@ -406,9 +529,9 @@
     scene.add(signGlow);
 
     const MOODS = {
-      day:    { bg: '#c8e1f6', fog: '#c8e1f6', fd: 0.0024, hs: '#ffffff', hg: '#a8917a', hi: 0.96, sc: '#fff8ea', si: 2.35, sp: [-58,76,48], ex: 1.06, pg: 0, fg: 0, dg: 0, sg: 0 },
-      sunset: { bg: '#ec9c74', fog: '#e8906e', fd: 0.0038, hs: '#ffd3b0', hg: '#59373a', hi: 0.85, sc: '#ff964f', si: 2.65, sp: [-84,22,28], ex: 1.08, pg: 26, fg: 52, dg: 35, sg: 25 },
-      night:  { bg: '#0c0d1b', fog: '#0f1024', fd: 0.0048, hs: '#3b4a7a', hg: '#191220', hi: 0.50, sc: '#7b93d6', si: 0.58, sp: [35,58,-35], ex: 1.15, pg: 115, fg: 170, dg: 95, sg: 70 }
+      day:    { top:'#2a79e3', mid:'#8bc3ef', hor:'#e8f2fa', fog:'#dcecf8', fd:0.0020, hs:'#ffffff', hg:'#a2886a', hi:0.92, sc:'#fff5e0', si:2.45, sp:[-58,76,48], ex:1.05, env:0.52, pg:0,   fg:0,   fe:10, dg:0,  sg:0  },
+      sunset: { top:'#353268', mid:'#c46874', hor:'#f6b376', fog:'#ea9c75', fd:0.0034, hs:'#ffd3ad', hg:'#573539', hi:0.84, sc:'#ff9244', si:2.75, sp:[-88,20,26], ex:1.08, env:0.42, pg:32,  fg:58,  fe:45, dg:38, sg:28 },
+      night:  { top:'#050610', mid:'#121636', hor:'#221d38', fog:'#131428', fd:0.0044, hs:'#43558f', hg:'#1a1220', hi:0.46, sc:'#7b93d6', si:0.52, sp:[35,58,-35], ex:1.18, env:0.28, pg:120, fg:180, fe:95, dg:95, sg:75 }
     };
 
     let currentMood = 'day';
@@ -421,7 +544,9 @@
     function applyMood(name) {
       currentMood = name;
       const m = MOODS[name];
-      scene.background.set(m.bg);
+      skyMat.uniforms.topColor.value.set(m.top);
+      skyMat.uniforms.midColor.value.set(m.mid);
+      skyMat.uniforms.horizonColor.value.set(m.hor);
       scene.fog.color.set(m.fog);
       scene.fog.density = m.fd;
       hemiLight.color.set(m.hs);
@@ -431,19 +556,17 @@
       sunLight.intensity = m.si;
       sunLight.position.set(...m.sp);
       renderer.toneMappingExposure = m.ex;
+      scene.environmentIntensity = m.env;
       poolGlow.intensity = m.pg;
       freddiesGlow.intensity = m.fg;
+      festoonGlowLight.intensity = m.fe;
       domeGlow.intensity = m.dg;
       signGlow.intensity = m.sg;
     }
 
     function nodeAncestry(obj) {
-      let s = '';
-      let cur = obj;
-      while (cur) {
-        if (cur.name) s += ' ' + cur.name.toLowerCase();
-        cur = cur.parent;
-      }
+      let s = ''; let cur = obj;
+      while (cur) { if (cur.name) s += ' ' + cur.name.toLowerCase(); cur = cur.parent; }
       return s;
     }
 
@@ -463,6 +586,56 @@
       });
     }
 
+    function upgradeMaterialPBR(obj) {
+      const mat = obj.material;
+      if (!mat) return;
+      const tag = ((obj.name || '') + ' ' + (mat.name || '')).toLowerCase();
+
+      if (tag.includes('pool_water')) {
+        poolWaterMesh = obj;
+        mat.map = waterTex;
+        mat.roughness = 0.05;
+        mat.metalness = 0.22;
+        mat.envMapIntensity = 1.6;
+        mat.needsUpdate = true;
+      } else if (tag.includes('disco')) {
+        mat.metalness = 1.0;
+        mat.roughness = 0.04;
+        mat.envMapIntensity = 2.0;
+        mat.needsUpdate = true;
+      } else if (tag.includes('mares') || tag.includes('masonry')) {
+        mat.bumpMap = stoneBump;
+        mat.bumpScale = 0.14;
+        mat.roughness = 0.94;
+        mat.needsUpdate = true;
+      } else if (tag.includes('terracotta') || tag.includes('paving') || tag.includes('shower') || tag.includes('pam_stair') || tag.includes('bar_stair')) {
+        mat.bumpMap = tileBump;
+        mat.bumpScale = 0.06;
+        mat.roughness = 0.84;
+        mat.needsUpdate = true;
+      } else if (tag.includes('wood') || tag.includes('sabina') || tag.includes('reed') || tag.includes('pergola') || tag.includes('door')) {
+        mat.bumpMap = woodBump;
+        mat.bumpScale = 0.07;
+        mat.roughness = 0.78;
+        mat.needsUpdate = true;
+      } else if (tag.includes('tennis_hot_pink') || tag.includes('tennis_teal')) {
+        mat.bumpMap = gritBump;
+        mat.bumpScale = 0.04;
+        mat.roughness = 0.86;
+        mat.needsUpdate = true;
+      } else if (tag.includes('finca') || tag.includes('stucco') || tag.includes('wing') || tag.includes('pamelas_wall') || tag.includes('roof_white')) {
+        mat.bumpMap = stuccoBump;
+        mat.bumpScale = 0.045;
+        mat.roughness = 0.88;
+        mat.needsUpdate = true;
+      } else if (tag.includes('palm') || tag.includes('pine') || tag.includes('cypress') || tag.includes('boug') || tag.includes('ivy')) {
+        mat.bumpMap = gritBump;
+        mat.bumpScale = 0.09;
+        mat.roughness = 0.88;
+        mat.needsUpdate = true;
+      }
+    }
+
     const loader = new GLTFLoader();
     loader.load(
       './pikes_hotel_ibiza.glb',
@@ -472,13 +645,7 @@
           if (obj.isMesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
-            const n = (obj.name || '').toLowerCase();
-            if (n.includes('pool_water')) poolWaterMesh = obj;
-            if (obj.material && (n.includes('stucco') || n.includes('roof_white'))) {
-              obj.material.bumpMap = stuccoBump;
-              obj.material.bumpScale = 0.03;
-              obj.material.needsUpdate = true;
-            }
+            upgradeMaterialPBR(obj);
           }
         });
         scene.add(loadedRoot);
@@ -566,7 +733,7 @@
     const btnRotate = document.getElementById('btn-rotate');
     btnRotate.addEventListener('click', () => {
       controls.autoRotate = !controls.autoRotate;
-      controls.autoRotateSpeed = 0.65;
+      controls.autoRotateSpeed = 0.6;
       btnRotate.classList.toggle('active', controls.autoRotate);
     });
 
@@ -597,12 +764,15 @@
         if (camAnim.t >= 1) camAnim = null;
       }
 
+      // Animate shimmering Club Tropicana pool water caustics
+      waterTex.offset.x = (elapsed * 0.03) % 1;
+      waterTex.offset.y = (elapsed * 0.022) % 1;
       if (poolWaterMesh && poolWaterMesh.material) {
-        poolWaterMesh.material.roughness = 0.06 + Math.sin(elapsed * 2.1) * 0.02;
+        poolWaterMesh.material.roughness = 0.05 + Math.sin(elapsed * 2.2) * 0.02;
       }
 
       if (currentMood === 'night') {
-        freddiesGlow.intensity = 155 + Math.sin(elapsed * 4.5) * 40;
+        freddiesGlow.intensity = 165 + Math.sin(elapsed * 4.5) * 40;
         const hue = (elapsed * 0.14) % 1;
         freddiesGlow.color.setHSL(0.84 + Math.sin(hue * Math.PI * 2) * 0.08, 0.95, 0.58);
       }

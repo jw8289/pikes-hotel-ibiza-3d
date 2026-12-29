@@ -300,11 +300,19 @@ out.append(f"chimneys = inst(_chimney, at=[(-22.0,38.0,{R0+0.42:.2f}),(-12.0,34.
 out.append("_sheep = box(0.9, 0.55, 0.5, z0=0.35) | add(sphere(0.22, segs=8, rings=6, at=(0.55,0,0.65))) | mat(\"lounge_white\", color=(0.97,0.96,0.94), roughness=0.90)")
 out.append(f"rooftop_sheep = inst(_sheep, at=[(-9.5,31.0,{R0+0.42:.2f}),(-10.8,29.5,{R0+0.42:.2f})], rot=[(0,0,25),(0,0,-40)], group=\"level_2f/roofs\", name=\"sheep\")")
 
-# --- 5. MEDITERRANEAN FLORA (Matched to dark-green canopies in PNOA 2024!) ---
+# --- 4b. ARCHITECTURAL FACADE DETAIL: SHUTTERS, WINDOWS & COURTYARD FESTOONS ---
+out.append("_shutter_win = box(1.35, 0.14, 1.55, z0=0) | mat(\"window_glass\", color=(0.14,0.20,0.26), metallic=0.25, roughness=0.14, emissive=(0.16,0.11,0.05))")
+out.append("east_wing_windows = inst(_shutter_win, at=[(15.2,12.5,4.2),(18.6,13.3,4.2),(22.0,14.1,4.2),(15.2,12.5,1.2),(22.0,14.1,1.2)], rot=[(0,0,12),(0,0,12),(0,0,12),(0,0,12),(0,0,12)], group=\"level_1f/east_wing\", name=\"ew_win\")")
+out.append("sw_wing_windows = inst(_shutter_win, at=[(-26.8,-10.0,1.0),(-26.2,-14.5,1.0),(-25.6,-19.0,1.0),(-25.0,-23.5,1.0),(-23.2,-28.0,1.0),(-21.2,-32.5,1.0)], rot=[(0,0,78),(0,0,78),(0,0,78),(0,0,78),(0,0,78),(0,0,16)], group=\"level_gf/garden_suites\", name=\"sw_win\")")
+# Warm glowing festoon bulbs strung over Pamela's courtyard & pool terrace
+out.append("_festoon_bulb = sphere(0.11, segs=8, rings=6) | mat(\"festoon_glow\", color=(1.0,0.90,0.68), emissive=(1.0,0.78,0.38), roughness=0.18)")
+out.append("festoon_lights = inst(_festoon_bulb, at=[(-19.0,18.2,3.58),(-17.4,18.6,3.46),(-15.8,19.0,3.46),(-14.2,19.4,3.58),(-18.2,15.6,3.56),(-16.6,16.0,3.44),(-15.0,16.4,3.44),(-13.4,16.8,3.56),(-5.2,19.5,3.48),(-4.6,22.0,3.48),(-4.0,24.5,3.48)], group=\"level_gf/pamelas\", name=\"festoon\")")
+
+# --- 5. MEDITERRANEAN FLORA (Two-tier 12-frond palms & dense canopy pines!) ---
 out.append("")
 out.append("# --- 5. MEDITERRANEAN FLORA ---")
-out.append("_palm_trunk = cone(0.28, 0.15, 6.4, segs=10, z0=0) | mat(\"palm_trunk\", color=(0.46,0.34,0.22), roughness=0.90)")
-out.append("_palm_fronds = add([cone(1.22, 0.06, 0.42, segs=6, at=(1.40*cos(k*pi/4),1.40*sin(k*pi/4),6.15)) | rot(28*sin(k*pi/4),-28*cos(k*pi/4),k*45) for k in range(8)]) | mat(\"palm_leaf\", color=(0.24,0.44,0.22), roughness=0.78)")
+out.append("_palm_trunk = cone(0.28, 0.14, 6.4, segs=12, z0=0) | mat(\"palm_trunk\", color=(0.46,0.34,0.22), roughness=0.92)")
+out.append("_palm_fronds = add([cone(1.15, 0.05, 0.34, segs=6, at=(1.38*cos(k*pi/4),1.38*sin(k*pi/4),6.12)) | rot(30*sin(k*pi/4),-30*cos(k*pi/4),k*45) for k in range(8)] + [cone(0.95, 0.05, 0.32, segs=6, at=(0.82*cos(k*pi/3+0.5),0.82*sin(k*pi/3+0.5),6.52)) | rot(16*sin(k*pi/3+0.5),-16*cos(k*pi/3+0.5),k*60+30) for k in range(6)]) | mat(\"palm_leaf\", color=(0.22,0.44,0.20), roughness=0.80)")
 palm_pts = [
     (-9.5, 6.0, 0.16), (8.2, 6.5, 0.16), (12.0, 12.2, 0.16),
     (-12.5, -5.0, 0.16), (2.5, -16.5, 0.16), (26.0, 16.5, 0.16),
@@ -313,7 +321,7 @@ palm_pts = [
 out.append(f"palm_trunks = inst(_palm_trunk, at={palm_pts}, group=\"landscape/flora\", name=\"palm_t\")")
 out.append(f"palm_crowns = inst(_palm_fronds, at={palm_pts}, group=\"landscape/flora\", name=\"palm_c\")")
 
-out.append("_pine = icosphere(3.4, subdiv=1) | scale(1.25, 1.15, 0.65) | move(0,0,4.2) | add(cyl(0.32, 3.6, segs=8, z0=0)) | mat(\"pine_green\", color=(0.24,0.32,0.20), roughness=0.90)")
+out.append("_pine = icosphere(3.5, subdiv=2) | scale(1.25, 1.15, 0.62) | move(0,0,4.2) | add(cyl(0.32, 3.6, segs=10, z0=0)) | mat(\"pine_green\", color=(0.23,0.33,0.19), roughness=0.92)")
 # Dense northern Mediterranean pine ridge matching 2024 orthophoto!
 pine_pts = [
     (-28, 53, 0.0), (-20, 56, 0.0), (-11, 55, 0.0), (-2, 56, 0.0),
@@ -324,7 +332,7 @@ pine_pts = [
 ]
 out.append(f"pine_forest = inst(_pine, at={pine_pts}, group=\"landscape/flora\", name=\"pine\")")
 
-out.append("_cypress = cone(0.68, 0.08, 7.8, segs=10, z0=0.8) | add(cyl(0.16, 0.9, segs=8, z0=0)) | mat(\"cypress_green\", color=(0.16,0.28,0.16), roughness=0.86)")
+out.append("_cypress = cone(0.68, 0.08, 7.8, segs=12, z0=0.8) | add(cyl(0.16, 0.9, segs=8, z0=0)) | mat(\"cypress_green\", color=(0.15,0.29,0.15), roughness=0.88)")
 cyp_pts = [(-33, 30, 0.16), (-33, -2, 0.16), (34, 14, 0.16), (36, -6, 0.16), (26, -44, 0.16)]
 out.append(f"cypresses = inst(_cypress, at={cyp_pts}, group=\"landscape/flora\", name=\"cypress\")")
 
