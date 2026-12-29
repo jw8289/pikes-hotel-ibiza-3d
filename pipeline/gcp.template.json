@@ -59,5 +59,14 @@
       "measured_by": null,
       "uncertainty_m": null
     }
+  ],
+  "check_distances": [
+    {
+      "id": "CHK_ENT_01",
+      "between": ["GCP_ENT_01", "GCP_ENT_02"],
+      "description": "Measured span between SW and SE entrance portico pillar base corners",
+      "measured_m": null,
+      "measured_by": null
+    }
   ]
 }

@@ -10,7 +10,23 @@
   },
   "privacy_policy": {
     "allow_private_footage_publish": false,
-    "splat_training_requires_permission_clearance": true
+    "splat_training_requires_permission_clearance": true,
+    "cross_map_alignment_policy": "do_not_merge_or_scale_without_independent_spatial_controls"
+  },
+  "historical_pilot_summary": {
+    "issue_ref": "jw8289/pikes-hotel-ibiza-3d#6",
+    "date": "2026-12-29",
+    "aggregate_only_notice": "No reference media, point clouds, camera poses, or derived textures stored here.",
+    "disconnected_photos_retained_models": 0,
+    "entrance_480p_registered_views": 40,
+    "entrance_480p_total_views": 44,
+    "entrance_480p_sparse_points": 7066,
+    "entrance_480p_heldout_localized": "6/7",
+    "historical_2018_registered_training_views": 84,
+    "historical_2018_triangulated_points": 8276,
+    "historical_2018_heldout_localized": "15/16",
+    "cross_map_mutual_matches": 14,
+    "cross_map_accepted_alignment": false
   },
   "sections": [
     {

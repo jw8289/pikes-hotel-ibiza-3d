@@ -1,0 +1,5 @@
+# Local workstation requirements for Issue #6 camera-map pilot (pipeline/scan_pilot.py)
+# Install only on an authorized local workstation; keep source media private.
+pycolmap==3.13.0
+Pillow>=10.0.0
+numpy>=1.26.0
