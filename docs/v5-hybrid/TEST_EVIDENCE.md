@@ -15,7 +15,7 @@ Command:
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-Result: **12/12 tests passed in 0.133s (`OK`).**
+Result: **14/14 tests passed in 0.201s (`OK`).**
 - `TestAlignSections.test_sim3_recovers_known_transform` — **ok** (Horn quaternion `Sim(3)` recovers scale, rotation, translation; held-out error `< 1e-4 m`)
 - `TestAlignSections.test_align_gcp_file_with_held_out_validation` — **ok** (4 train + 2 held-out GCPs)
 - `TestAlignSections.test_template_blocks_null_measurements` — **ok** (raises `ValueError` on `pipeline/gcp.template.json`)
@@ -24,15 +24,19 @@ Result: **12/12 tests passed in 0.133s (`OK`).**
 - `TestValidateReconstruction.test_valid_sparse_dir_passes` — **ok** (mean/median/P95 reprojection error, track length, registration ratio)
 - `TestValidateReconstruction.test_high_reprojection_error_fails` — **ok**
 - `TestSplatPipeline.test_assess_only_reports_hardware` — **ok**
-- `TestSplatPipeline.test_permission_gate_blocks_entrance_stairs` — **ok** (exit `4`)
+- `TestSplatPipeline.test_permission_gate_allows_entrance_stairs_dry_run_with_cli_flag` — **ok** (exit `0`, `permission_ok: true`)
+- `TestSplatPipeline.test_permission_gate_blocks_entrance_stairs_without_cli_flag` — **ok** (exit `4`)
+- `TestSplatPipeline.test_permission_gate_blocks_uncaptured_pool_section` — **ok** (exit `4`)
 - `TestSplatPipeline.test_permission_gate_requires_cli_flag_even_when_manifest_cleared` — **ok**
-- `TestManifestAndPrivacy.test_sections_manifest_integrity` — **ok**
+- `TestManifestAndPrivacy.test_sections_manifest_integrity` — **ok** (`entrance_stairs: permission_cleared=true`; `pool_club_tropicana` and `room_39` remain `false`)
 - `TestManifestAndPrivacy.test_gitignore_blocks_private_media` — **ok**
 
 ## 3. CLI Dry-Runs & Safety Gates
 - `python3 pipeline/colmap_pipeline.py --dry-run --section-id entrance_stairs` → exit `0`, emitted all 6 stages (`extract_frames`, `segment_and_split`, `feature_extractor`, `feature_matcher`, `sparse_mapper`, `export_txt_model`), flagged `tools_available: {"ffmpeg": false, "colmap": false}`.
 - `python3 pipeline/splat_pipeline.py --assess-only` → exit `0`, `has_nvidia_gpu: false`, `cuda_splat_training_ready: false`, `recommended_min_vram_mb: 8000`, `recommended_target_vram_mb: 24000`.
-- `python3 pipeline/splat_pipeline.py --section-id entrance_stairs --dry-run` → exit **`4`** (`BLOCKED: Section 'entrance_stairs' has permission_cleared=false in pipeline/sections.manifest.json.`).
+- `python3 pipeline/splat_pipeline.py --section-id entrance_stairs --permission-cleared --dry-run` → exit **`0`** (`permission_ok: true`, prints `ns-train splatfacto ...` plan).
+- `python3 pipeline/splat_pipeline.py --section-id entrance_stairs --permission-cleared` → exit **`5`** (`BLOCKED: Insufficient local GPU VRAM for CUDA Gaussian Splatting training.`).
+- `python3 pipeline/splat_pipeline.py --section-id pool_club_tropicana --permission-cleared --dry-run` → exit **`4`** (`permission_cleared=false`).
 - `python3 pipeline/align_sections.py --gcp pipeline/gcp.template.json` → exit **`3`** (`ALIGNMENT BLOCKED: Section 'entrance_stairs': only 0 measured train GCPs (minimum 4 required). Do not invent measurements.`).
 
 ## 4. Hybrid Viewer Verification (`viewer-hybrid/`)

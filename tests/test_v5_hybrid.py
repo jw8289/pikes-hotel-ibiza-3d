@@ -200,12 +200,42 @@ class TestSplatPipeline(unittest.TestCase):
         self.assertIn("cuda_splat_training_ready", gpu)
         self.assertEqual(gpu["recommended_min_vram_mb"], 8000)
 
-    def test_permission_gate_blocks_entrance_stairs(self) -> None:
+    def test_permission_gate_blocks_entrance_stairs_without_cli_flag(self) -> None:
         proc = subprocess.run(
             [
                 sys.executable, str(PIPELINE_DIR / "splat_pipeline.py"),
                 "--manifest", str(PIPELINE_DIR / "sections.manifest.json"),
                 "--section-id", "entrance_stairs",
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 4)
+        self.assertIn("Missing --permission-cleared", proc.stderr)
+
+    def test_permission_gate_allows_entrance_stairs_dry_run_with_cli_flag(self) -> None:
+        proc = subprocess.run(
+            [
+                sys.executable, str(PIPELINE_DIR / "splat_pipeline.py"),
+                "--manifest", str(PIPELINE_DIR / "sections.manifest.json"),
+                "--section-id", "entrance_stairs",
+                "--permission-cleared",
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn('"permission_ok": true', proc.stdout)
+
+    def test_permission_gate_blocks_uncaptured_pool_section(self) -> None:
+        proc = subprocess.run(
+            [
+                sys.executable, str(PIPELINE_DIR / "splat_pipeline.py"),
+                "--manifest", str(PIPELINE_DIR / "sections.manifest.json"),
+                "--section-id", "pool_club_tropicana",
+                "--permission-cleared",
                 "--dry-run",
             ],
             capture_output=True,
@@ -231,11 +261,13 @@ class TestManifestAndPrivacy(unittest.TestCase):
         self.assertEqual(manifest["architectural_baseline"]["branch_ref"], "main")
         self.assertFalse(manifest["privacy_policy"]["allow_private_footage_publish"])
         self.assertTrue(manifest["privacy_policy"]["splat_training_requires_permission_clearance"])
-        ids = {s["id"] for s in manifest["sections"]}
-        self.assertEqual(ids, {"entrance_stairs", "pool_club_tropicana", "room_39"})
+        by_id = {s["id"]: s for s in manifest["sections"]}
+        self.assertEqual(set(by_id.keys()), {"entrance_stairs", "pool_club_tropicana", "room_39"})
         for sec in manifest["sections"]:
             self.assertEqual(sec["missing_geometry_policy"], "do_not_invent")
-            self.assertFalse(sec["permission_cleared"])
+        self.assertTrue(by_id["entrance_stairs"]["permission_cleared"])
+        self.assertFalse(by_id["pool_club_tropicana"]["permission_cleared"])
+        self.assertFalse(by_id["room_39"]["permission_cleared"])
 
     def test_gitignore_blocks_private_media(self) -> None:
         gi = (ROOT / ".gitignore").read_text()

@@ -17,10 +17,10 @@
       "id": "entrance_stairs",
       "label": "Entrance & Staircase",
       "capture_status": "sparse_ready",
-      "permission_cleared": false,
+      "permission_cleared": true,
       "connected_to": [],
       "missing_geometry_policy": "do_not_invent",
-      "capture_notes": "Continuous entrance/stair footage has already produced a real sparse reconstruction locally (kept outside git until permission clearance).",
+      "capture_notes": "Continuous entrance/stair footage has already produced a real sparse reconstruction locally (kept outside git). Permission cleared for 3DGS training on 2026-12-29; awaiting measured GCPs and GPU host.",
       "expected_overlap_anchors": ["entrance_portico_floor", "entrance_pillars", "south_gate_bldg"],
       "held_out_frame_stride": 5,
       "artifacts": {
