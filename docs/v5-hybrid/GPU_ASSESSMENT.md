@@ -20,12 +20,15 @@ Observed directly on this VM (`v5/photoreal-hybrid` build host):
 | Target | `24 GB` | RTX 3090 / RTX 4090 / L4 / A10G | ~4–10 min | Full-res multi-section splats + export compression |
 
 ## Compute Options & Cost Policy
-1. **Free / Local (Preferred):**
+1. **Included with Google AI Pro — Google Colab (Ready):**
+   - `200` Colab compute units/month included with the user's Google AI Pro plan (no extra billing).
+   - Preferred runtime: **L4 (24 GB)** (~`1.94 CU/hr`, fits full target VRAM); fallback: **T4 (16 GB)** (clears `8 GB` minimum).
+   - Run via [pikes_v5_3dgs_colab.ipynb](../../pipeline/pikes_v5_3dgs_colab.ipynb), mounting private Google Drive so raw footage and `.ply`/`.splat` outputs never touch Git.
+2. **Free / Local Workstation:**
    - Run `colmap_pipeline.py` and `splat_pipeline.py` on an owned local workstation with an NVIDIA GPU (`>= 8 GB` VRAM, ideally `16–24 GB`).
-   - Keep raw/private video completely offline on that machine.
-2. **Paid Cloud GPU (Requires Explicit Approval):**
+3. **Paid Cloud GPU (Requires Explicit Approval):**
    - **No paid compute has been provisioned or billed.**
-   - If the user lacks a local GPU, an on-demand 24 GB cloud GPU (e.g., L4/A10G/RTX 4090 class) could process a permission-cleared COLMAP bundle in minutes, **only after explicit user approval of both cost and footage clearance.**
+   - Separate paid cloud GPUs are unnecessary while Google AI Pro Colab units cover single-section runs.
 
 ## Mobile Rendering Budget (`viewer-hybrid/`)
 - Keep exported public/cleared splats trimmed and quantized (`.splat` / `.spz` / `.ksplat`) targeting `<= 300k–500k` Gaussians for mobile Safari/Chrome WebGL2 stability.
