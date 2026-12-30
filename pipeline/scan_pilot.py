@@ -31,6 +31,8 @@ import statistics
 from pathlib import Path
 from typing import Any
 
+import multiview_matcher as mm
+
 IMAGE_EXTS = {".png", ".jpg", ".jpeg"}
 
 
@@ -384,6 +386,7 @@ def summarize_localizations(
         "min_accepted_unique_inliers": min_inliers_seen if accepted else 0,
         "median_rmse_px": round(statistics.median(errors_px), 4) if errors_px else None,
         "mean_rmse_px": round(statistics.fmean(errors_px), 4) if errors_px else None,
+        "median_aggregation_rule": "median_of_accepted_poses_only_failures_preserved_in_per_frame_and_rate",
         "ransac_threshold_px": ransac_threshold_px,
         "resolution": resolution,
         "map_digest_before": map_digest_before,
@@ -396,7 +399,7 @@ def summarize_localizations(
 
 def _read_oriented_pair_matches(db: Any, id_h: int, id_t: int, match_source: str) -> list[tuple[int, int]]:
     """Read matches or verified two-view geometry inliers oriented as (kp_h, kp_t)."""
-    if match_source == "two_view_geometry":
+    if match_source in ("two_view_geometry", "multiview_consensus"):
         if not db.exists_inlier_matches(id_h, id_t):
             return []
         tvg = db.read_two_view_geometry(id_h, id_t)
@@ -417,12 +420,13 @@ def localize_heldout_fixed_map(
     ransac_px: float = 4.0,
     min_unique_inliers: int = 30,
     match_source: str = "two_view_geometry",
+    min_support_images: int = 2,
 ) -> dict[str, Any]:
     """
     Executable pycolmap 3.13 CPU fixed-map PnP RANSAC validator with full denominator
     accounting, pair-orientation safety, and before/after model immutability hashing.
     """
-    if match_source not in ("two_view_geometry", "raw_matches"):
+    if match_source not in ("two_view_geometry", "raw_matches", "multiview_consensus"):
         raise ValueError(f"Unsupported match_source: {match_source}")
 
     digest_before = compute_dir_digest(model_dir)
@@ -487,21 +491,30 @@ def localize_heldout_fixed_map(
 
         kps = db.read_keypoints(himg.image_id)
         n_kps = len(kps) if kps is not None else 0
+        raw_pair_records = 0
+        inlier_pair_records = 0
         vote_counts: dict[tuple[int, int], int] = {}
         raw_matches: list[dict[str, Any]] = []
+        mv_obs: list[dict[str, Any]] = []
 
-        for tname, (_t_img_id, kp_to_p3) in train_images.items():
+        for tname, (t_img_id, kp_to_p3) in train_images.items():
             tdb = db_images.get(tname)
             if tdb is None:
                 continue
+            if db.exists_matches(int(himg.image_id), int(tdb.image_id)):
+                raw_pair_records += 1
+            if db.exists_inlier_matches(int(himg.image_id), int(tdb.image_id)):
+                inlier_pair_records += 1
             oriented = _read_oriented_pair_matches(db, int(himg.image_id), int(tdb.image_id), match_source)
             for h_kp, t_kp in oriented:
                 if h_kp < 0 or h_kp >= n_kps:
                     raw_matches.append({"kp2d_idx": -1, "point3d_id": -1})
+                    mv_obs.append({"kp2d_idx": -1, "point3d_id": -1, "train_image_id": t_img_id})
                     continue
                 p3_id = kp_to_p3.get(t_kp)
                 if p3_id is None or p3_id not in rec.points3D:
                     raw_matches.append({"kp2d_idx": h_kp, "point3d_id": -1})
+                    mv_obs.append({"kp2d_idx": h_kp, "point3d_id": -1, "train_image_id": t_img_id})
                     continue
                 key = (h_kp, p3_id)
                 vote_counts[key] = vote_counts.get(key, 0) + 1
@@ -513,17 +526,35 @@ def localize_heldout_fixed_map(
                     "desc_dist": 0.0,
                     "consensus_votes": vote_counts[key],
                 })
+                mv_obs.append({
+                    "kp2d_idx": h_kp,
+                    "point3d_id": p3_id,
+                    "train_image_id": t_img_id,
+                    "desc_dist": None,  # pycolmap DB does not store raw descriptor distances
+                })
 
-        dedup, stats = deduplicate_2d3d_matches_with_stats(raw_matches)
-        # Re-apply final consensus vote counts deterministically
-        for m in dedup:
-            m["consensus_votes"] = vote_counts.get((int(m["kp2d_idx"]), int(m["point3d_id"])), 1)
+        if match_source == "multiview_consensus":
+            dedup, stats = mm.build_multiview_correspondences(mv_obs, min_support_images=min_support_images)
+        else:
+            dedup, stats = deduplicate_2d3d_matches_with_stats(raw_matches)
+            for m in dedup:
+                m["consensus_votes"] = vote_counts.get((int(m["kp2d_idx"]), int(m["point3d_id"])), 1)
 
         if len(dedup) < 4:
+            zero_diag = mm.diagnose_zero_candidate_frame(
+                in_database=True,
+                keypoint_count=n_kps,
+                raw_pair_records_with_registered=raw_pair_records,
+                inlier_pair_records_with_registered=inlier_pair_records,
+                raw_pair_pool=int(stats.get("raw_pool_count", 0)),
+            ) if len(dedup) == 0 else None
             per_frame.append({
                 "image": hname,
                 "success": False,
                 "reason": "insufficient_2d3d_correspondences",
+                "zero_candidate_diagnosis": zero_diag,
+                "raw_pair_records_with_registered": raw_pair_records,
+                "inlier_pair_records_with_registered": inlier_pair_records,
                 "match_source": match_source,
                 **stats,
                 "correspondences": len(dedup),
@@ -579,20 +610,26 @@ def localize_heldout_fixed_map(
         ratio = (inliers / denom) if denom > 0 else 0.0
         cam_from_world = res.get("cam_from_world")
         errs: list[float] = []
+        inlier_pts2d: list[list[float]] = []
+        cheirality_rejected = 0
         if cam_from_world is not None:
             for idx, ok_flag in enumerate(inlier_mask):
                 if not ok_flag:
                     continue
                 p_cam = cam_from_world * pts3d[idx]
                 if p_cam[2] <= 1e-6:
+                    cheirality_rejected += 1
                     continue
+                inlier_pts2d.append(pts2d[idx])
                 proj = cam.img_from_cam(p_cam)
                 dx = float(proj[0]) - float(pts2d[idx][0])
                 dy = float(proj[1]) - float(pts2d[idx][1])
                 errs.append(math.sqrt(dx * dx + dy * dy))
 
-        rmse = math.sqrt(sum(e * e for e in errs) / len(errs)) if errs else None
-        med = statistics.median(errs) if errs else None
+        reproj_dist = mm.compute_reproj_distribution(errs)
+        dispersion = mm.compute_spatial_dispersion(inlier_pts2d, int(cam.width), int(cam.height))
+        rmse = reproj_dist["rmse"]
+        med = reproj_dist["median"]
         pose_ok = inliers >= min_unique_inliers and rmse is not None and math.isfinite(rmse)
 
         per_frame.append({
@@ -604,8 +641,11 @@ def localize_heldout_fixed_map(
             "correspondences": denom,
             "unique_inliers": inliers,
             "inlier_ratio": round(ratio, 4),
-            "median_error_px": round(med, 4) if med is not None else None,
-            "rmse_px": round(rmse, 4) if rmse is not None else None,
+            "cheirality_rejected": cheirality_rejected,
+            "spatial_dispersion": dispersion,
+            "reproj_distribution_px": reproj_dist,
+            "median_error_px": med,
+            "rmse_px": rmse,
         })
 
     db.close()
@@ -790,7 +830,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("out", type=Path, help="Empty local output directory")
     parser.add_argument("--split-plan", type=Path, default=None, help="Explicit disjoint exhaustive train/heldout plan JSON")
     parser.add_argument("--expected-plan-digest", default=None, help="Expected SHA-256 plan_digest for binding check")
-    parser.add_argument("--match-source", default="two_view_geometry", choices=["two_view_geometry", "raw_matches"])
+    parser.add_argument("--match-source", default="two_view_geometry", choices=["two_view_geometry", "raw_matches", "multiview_consensus"])
     parser.add_argument("--masks-dir", type=Path, default=None, help="Optional privacy/caption masks dir")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--num-threads", type=int, default=3)
