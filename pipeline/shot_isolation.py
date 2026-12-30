@@ -3,16 +3,29 @@
 Pure-Python shot-boundary, fade exclusion, and coherent-shot held-out splitting
 helper for Pikes Hotel Ibiza V5 Photoreal Hybrid (GitHub issue #6).
 
-Works offline on frame feature/brightness logs (zero external dependencies) so
-transition/fade frames are excluded BEFORE SfM mapping and held-out frames are
-reserved strictly inside each coherent shot (preventing cross-cut contamination).
+Guarantees:
+  - Excludes transition/fade frames BEFORE SfM mapping.
+  - Splits coherent shots and reserves held-out frames strictly INSIDE each shot
+    (stride=5, offset=2 -> clean 24 frames yields exact 19/5: hold-outs 3,8,13,18,23).
+  - Never marks a shot eligible when train < 8 or heldout < 3 (zero mapper calls).
+  - Produces a canonical SHA-256 plan_digest binding source, frames, exclusions,
+    and explicit train/held-out partitions.
+  - CLI defaults to dry-run for review before mapping.
 """
 from __future__ import annotations
 
-import json
 import argparse
+import hashlib
+import json
 from pathlib import Path
 from typing import Any
+
+
+def compute_plan_digest(plan: dict[str, Any]) -> str:
+    """Canonical SHA-256 digest of a split plan (excluding the plan_digest field itself)."""
+    clean = {k: v for k, v in plan.items() if k != "plan_digest"}
+    payload = json.dumps(clean, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def detect_fade_and_cut_indices(
@@ -24,9 +37,9 @@ def detect_fade_and_cut_indices(
     """
     Identify transition/fade frames and partition remaining frames into coherent shots.
 
-    Each frame record should contain:
+    Each frame record may contain:
       - name (str)
-      - index (int, optional; defaults to list position)
+      - index (int, optional; defaults to 1-based position if omitted)
       - sift_features (int, optional)
       - mean_luma (float, optional)
       - is_cut_after (bool, optional)
@@ -36,7 +49,7 @@ def detect_fade_and_cut_indices(
     current: list[dict[str, Any]] = []
 
     for pos, rec in enumerate(frame_records):
-        idx = int(rec.get("index", pos))
+        idx = int(rec.get("index", pos + 1))
         name = str(rec.get("name", f"frame_{idx:05d}.jpg"))
         feats = rec.get("sift_features")
         luma = rec.get("mean_luma")
@@ -89,7 +102,7 @@ def reserve_heldout_within_shot(
 ) -> dict[str, Any]:
     """
     Deterministically reserve held-out frames strictly INSIDE one coherent shot.
-    Never moves frames across shot boundaries.
+    Default stride=5, offset=2 produces exact 19/5 on 24 frames (1-based: 3,8,13,18,23).
     """
     if stride < 2:
         raise ValueError("stride must be >= 2")
@@ -111,22 +124,87 @@ def reserve_heldout_within_shot(
     }
 
 
+def build_reviewed_split_plan(
+    frame_records: list[dict[str, Any]],
+    *,
+    source_sha256: str | None = None,
+    frames_digest: str | None = None,
+    min_sift_features: int = 400,
+    min_brightness: float | None = 12.0,
+    stride: int = 5,
+    offset: int = 2,
+    min_heldout: int = 3,
+    min_train: int = 8,
+) -> dict[str, Any]:
+    """Build a canonical, digest-bound segmentation & explicit train/held-out split plan."""
+    seg = detect_fade_and_cut_indices(
+        frame_records,
+        min_sift_features=min_sift_features,
+        min_brightness=min_brightness,
+    )
+    shots_out: list[dict[str, Any]] = []
+    eligible_count = 0
+    for shot in seg["shots"]:
+        split = reserve_heldout_within_shot(
+            shot["frames"],
+            stride=stride,
+            offset=offset,
+            min_heldout=min_heldout,
+            min_train=min_train,
+        )
+        if split["eligible_for_pnp_gate"]:
+            eligible_count += 1
+        shots_out.append({**shot, "split": split})
+
+    plan: dict[str, Any] = {
+        "schema": "v5_shot_split_plan_v1",
+        "source_sha256": source_sha256,
+        "frames_digest": frames_digest,
+        "parameters": {
+            "min_sift_features": min_sift_features,
+            "min_brightness": min_brightness,
+            "stride": stride,
+            "offset": offset,
+            "min_heldout": min_heldout,
+            "min_train": min_train,
+        },
+        "excluded_transition_frames": seg["excluded_transition_frames"],
+        "excluded_count": seg["excluded_count"],
+        "coherent_shot_count": seg["coherent_shot_count"],
+        "eligible_shot_count": eligible_count,
+        "shots": shots_out,
+    }
+    plan["plan_digest"] = compute_plan_digest(plan)
+    return plan
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Detect fades/cuts and split coherent shots for Issue #6")
+    parser = argparse.ArgumentParser(description="Detect fades/cuts and emit digest-bound split plan (dry-run by default)")
     parser.add_argument("--records", type=Path, required=True, help="JSON list of frame records")
+    parser.add_argument("--source-sha256", default=None)
+    parser.add_argument("--frames-digest", default=None)
     parser.add_argument("--min-sift", type=int, default=400)
+    parser.add_argument("--min-brightness", type=float, default=12.0)
     parser.add_argument("--stride", type=int, default=5)
-    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--offset", type=int, default=2)
+    parser.add_argument("--plan-out", type=Path, default=None)
+    parser.add_argument("--dry-run", action="store_true", default=True)
     args = parser.parse_args(argv)
 
     records = json.loads(args.records.read_text())
-    seg = detect_fade_and_cut_indices(records, min_sift_features=args.min_sift)
-    for shot in seg["shots"]:
-        shot["split"] = reserve_heldout_within_shot(shot["frames"], stride=args.stride)
-    text = json.dumps(seg, indent=2) + "\n"
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text)
+    plan = build_reviewed_split_plan(
+        records,
+        source_sha256=args.source_sha256,
+        frames_digest=args.frames_digest,
+        min_sift_features=args.min_sift,
+        min_brightness=args.min_brightness,
+        stride=args.stride,
+        offset=args.offset,
+    )
+    text = json.dumps(plan, indent=2) + "\n"
+    if args.plan_out:
+        args.plan_out.parent.mkdir(parents=True, exist_ok=True)
+        args.plan_out.write_text(text)
     print(text, end="")
     return 0
 
