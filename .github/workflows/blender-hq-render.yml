@@ -1,0 +1,90 @@
+name: Blender HQ Render (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      glb_path:
+        description: 'Repository-relative path to input .glb file'
+        required: true
+        default: 'web/pikes_hotel_ibiza.glb'
+        type: string
+      width:
+        description: 'Render width (px)'
+        required: true
+        default: '1280'
+        type: string
+      height:
+        description: 'Render height (px)'
+        required: true
+        default: '720'
+        type: string
+      samples:
+        description: 'Cycles CPU samples'
+        required: true
+        default: '32'
+        type: string
+      turntable_frames:
+        description: 'Optional turntable frame count (0 to skip)'
+        required: true
+        default: '0'
+        type: string
+      save_blend:
+        description: 'Save editable scene.blend artifact'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  blender-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install headless Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends blender
+          blender --version
+
+      - name: Run headless Blender HQ render
+        env:
+          GLB_PATH: ${{ inputs.glb_path }}
+          WIDTH: ${{ inputs.width }}
+          HEIGHT: ${{ inputs.height }}
+          SAMPLES: ${{ inputs.samples }}
+          TURNTABLE_FRAMES: ${{ inputs.turntable_frames }}
+          SAVE_BLEND: ${{ inputs.save_blend }}
+        run: |
+          test -f "$GLB_PATH"
+          EXTRA_ARGS=""
+          if [ "$SAVE_BLEND" = "true" ]; then
+            EXTRA_ARGS="--save-blend"
+          fi
+          blender --background --python pipeline/blender_render_hq.py -- \
+            --input "$GLB_PATH" \
+            --output-dir exports/blender_hq \
+            --width "$WIDTH" \
+            --height "$HEIGHT" \
+            --samples "$SAMPLES" \
+            --turntable-frames "$TURNTABLE_FRAMES" \
+            $EXTRA_ARGS
+
+      - name: Verify rendered outputs
+        run: |
+          ls -lh exports/blender_hq/
+          test -s exports/blender_hq/estate_hero.png
+          test -s exports/blender_hq/pool_overview.png
+          test -s exports/blender_hq/top_plan.png
+          test -s exports/blender_hq/render_manifest.json
+
+      - name: Upload Blender HQ renders & scene artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pikes-blender-hq-renders
+          path: exports/blender_hq/
+          retention-days: 14
