@@ -173,7 +173,11 @@ def _run_in_blender(args: argparse.Namespace) -> None:
     bg_node = nt.nodes.new("ShaderNodeBackground")
     bg_node.inputs["Strength"].default_value = 0.55
     sky_node = nt.nodes.new("ShaderNodeTexSky")
-    sky_node.sky_type = "NISHITA"
+    valid_sky_types = {e.identifier for e in sky_node.bl_rna.properties["sky_type"].enum_items}
+    for candidate in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING", "PREETHAM"):
+        if candidate in valid_sky_types:
+            sky_node.sky_type = candidate
+            break
     sky_node.sun_disc = True
     sky_node.sun_elevation = math.radians(32.0)
     sky_node.sun_rotation = math.radians(142.0)
