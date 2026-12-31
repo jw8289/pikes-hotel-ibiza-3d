@@ -48,7 +48,7 @@ jobs:
       - name: Install headless Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends blender
+          sudo apt-get install -y -qq --no-install-recommends blender python3-numpy
           blender --version
 
       - name: Run headless Blender HQ render
@@ -65,7 +65,7 @@ jobs:
           if [ "$SAVE_BLEND" = "true" ]; then
             EXTRA_ARGS="--save-blend"
           fi
-          blender --background --python pipeline/blender_render_hq.py -- \
+          blender --background --python-exit-code 1 --python pipeline/blender_render_hq.py -- \
             --input "$GLB_PATH" \
             --output-dir exports/blender_hq \
             --width "$WIDTH" \
